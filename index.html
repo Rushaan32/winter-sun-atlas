@@ -1,126 +1,259 @@
 <title>Winter Sun Atlas</title>
-<meta name="claude:search" content="A December travel planner where a particle agent assembles each destination name out of thousands of glowing dots. Eight places from Lapland to Goa, with typical temperature, air quality, what to pack and daily cost per person. Dark page with a slow aurora of purple, pink, turquoise and black. Filter by snow, sun or city, switch Celsius and Fahrenheit.">
+<meta name="claude:search" content="A December travel planner with a budget search. Type a daily budget in dollars and it lists the destinations that fit, from 64 places across Asia, Europe, Africa, the Americas and Oceania. A particle agent assembles each place name out of glowing dots over a slow aurora of purple, pink, turquoise and black. Each place shows typical temperature, air quality, what to pack and daily cost.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-/* Layout: fixed aurora canvas behind everything; centred title, a particle stage that spells each destination, chip selector, then a two-column glass detail panel. Single dark look. */
+/* Layout: fixed aurora canvas behind everything. Desktop: left column = budget search + scrolling results, right column (sticky) = particle stage + detail panel. Phone: search, stage + detail, results. Single dark look. */
 :root{
   color-scheme:dark;
   --base:#07040f; --fg:#f6f2ff; --muted:#b9aed6;
   --purple:#8b3dff; --pink:#ff3fa4; --teal:#19e6d2;
-  --glass:rgba(10,5,24,.62); --glass-line:rgba(255,255,255,.16);
+  --glass:rgba(10,5,24,.62); --glass-line:rgba(255,255,255,.16); --field:rgba(255,255,255,.08);
   --good:#4df0a8; --mod:#ffd166; --bad:#ff6b8b;
   --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"DM Sans","Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
 body{background:var(--base);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0;min-height:100vh}
 #aurora{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block}
-.wrap{max-width:1100px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 button{font:inherit;cursor:pointer;color:inherit}
 
-header{padding-top:3rem;text-align:center}
+header{padding-top:2.6rem;text-align:center}
 .tag{display:inline-block;border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(10px);border-radius:99px;padding:.3rem .95rem;font-size:.85rem;font-weight:500}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,7vw,4.6rem);line-height:1;letter-spacing:-.03em;margin:1rem 0 .6rem;text-wrap:balance}
-.lede{max-width:50ch;margin:0 auto;color:var(--muted);font-size:1.05rem}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,7vw,4.4rem);line-height:1;letter-spacing:-.03em;margin:1rem 0 .6rem;text-wrap:balance}
+.lede{max-width:54ch;margin:0 auto;color:var(--muted);font-size:1.05rem}
 
-/* particle stage */
-.stage{position:relative;margin-top:1.5rem;height:clamp(200px,34vw,340px)}
-#parts{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.status{position:absolute;left:0;right:0;bottom:-.2rem;text-align:center;font-size:.85rem;color:var(--muted)}
+/* layout */
+.layout{display:grid;gap:1.2rem 1.6rem;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-areas:"search stage" "results stage";margin-top:1.6rem;align-items:start}
+.search{grid-area:search}.results{grid-area:results}.right{grid-area:stage;position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem)}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "stage" "results"}.right{position:static}}
+.card{background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px);border-radius:24px;padding:1.1rem}
 
-/* controls */
-.controls{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;justify-content:space-between;align-items:center;margin-top:1.8rem}
+/* search */
+.field{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.9rem}
+label,.lbl{font-size:.8rem;color:var(--muted)}
+.money{display:flex;align-items:center;background:var(--field);border:1px solid var(--glass-line);border-radius:14px;padding:0 .9rem}
+.money:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(25,230,210,.25)}
+.money span{font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--teal)}
+.money input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--fg);font:800 1.7rem var(--display);padding:.55rem .5rem;font-variant-numeric:tabular-nums}
+.txt{width:100%;background:var(--field);border:1px solid var(--glass-line);border-radius:12px;color:var(--fg);font:inherit;padding:.55rem .8rem}
+.txt:focus{border-color:var(--teal);outline:none}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem}
-.chip,.unit button,.surprise{border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(10px);border-radius:99px;padding:.35rem .95rem;font-weight:500;transition:transform .15s,background .2s,border-color .2s}
+.chip,.unit button,.surprise{border:1px solid var(--glass-line);background:var(--field);border-radius:99px;padding:.3rem .85rem;font-weight:500;font-size:.92rem;transition:transform .15s,border-color .2s}
 .chip:hover,.surprise:hover{transform:translateY(-2px);border-color:var(--teal)}
 .chip[aria-pressed="true"],.unit button[aria-pressed="true"]{background:linear-gradient(90deg,var(--purple),var(--pink));border-color:transparent;font-weight:700}
 .surprise{border-color:var(--teal);color:var(--teal);font-weight:700}
-.right{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
-.unit{display:flex;gap:.3rem}
-.filters{margin-top:.6rem}
-
-/* detail panel */
-.panel{margin-top:1.4rem;background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px);border-radius:26px;padding:1.4rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.6rem}
-@media (max-width:760px){.panel{grid-template-columns:minmax(0,1fr)}}
-.panel h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,2.2rem);margin:0;letter-spacing:-.02em;line-height:1.05}
-.where{color:var(--muted);margin:.2rem 0 .8rem}
-.temp{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,7vw,3.6rem);line-height:1;background:linear-gradient(90deg,var(--teal),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;margin:0}
-.why{margin:.8rem 0 0}
-.lbl{font-size:.8rem;color:var(--muted)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.unit{display:flex;gap:.3rem}
+
+/* results */
+.summary{margin:0 0 .7rem;font-size:.92rem;color:var(--muted)}
+.list{position:relative;max-height:min(68vh,620px);overflow:auto;padding-right:.3rem}
+@media (max-width:900px){.list{max-height:460px}}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .6rem;align-items:center;text-align:left;width:100%;border:1px solid var(--glass-line);background:var(--glass);border-radius:14px;padding:.6rem .8rem;margin-bottom:.5rem;transition:border-color .2s,transform .15s}
+.item:hover{transform:translateX(3px);border-color:var(--teal)}
+.item[aria-pressed="true"]{border-color:var(--teal);background:linear-gradient(90deg,rgba(139,61,255,.4),rgba(255,63,164,.28))}
+.item b{font-family:var(--display);font-size:1.05rem}
+.item small{color:var(--muted);margin-left:.4rem}
+.px{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.sub{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-items:center;font-size:.82rem;color:var(--muted)}
+.badge{font-size:.72rem;font-weight:700;border-radius:99px;padding:.02rem .55rem;border:1px solid;white-space:nowrap}
+.badge.fit{color:var(--good);border-color:var(--good)}.badge.tight{color:var(--mod);border-color:var(--mod)}.badge.over{color:var(--bad);border-color:var(--bad)}
+.empty{padding:1rem;color:var(--muted);border:1px dashed var(--glass-line);border-radius:14px}
+
+/* stage + panel */
+.stage{position:relative;height:clamp(180px,26vw,280px)}
+#parts{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.status{position:absolute;left:0;right:0;bottom:-.2rem;text-align:center;font-size:.85rem;color:var(--muted)}
+.panel{margin-top:.8rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.4rem}
+@media (max-width:640px){.panel{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font-family:var(--display);font-size:clamp(1.5rem,3.5vw,2rem);margin:0;letter-spacing:-.02em;line-height:1.05}
+.where{color:var(--muted);margin:.2rem 0 .6rem}
+.temp{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,6vw,3.2rem);line-height:1;background:linear-gradient(90deg,var(--teal),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;margin:0}
+.why{margin:.7rem 0 0}
 .aqi{display:inline-flex;align-items:center;gap:.4rem;font-weight:700}
-.dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--c)}
-.meter{height:7px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin:.35rem 0 1.1rem}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--c)}
+.meter{height:7px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin:.35rem 0 1rem}
 .meter i{display:block;height:100%;width:var(--w);background:var(--c);border-radius:9px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.pack{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 1.1rem;padding:0;list-style:none}
-.pack li{border:1px solid var(--glass-line);border-radius:10px;padding:.2rem .65rem;font-size:.9rem}
-.price{font-family:var(--display);font-weight:800;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.pack{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 1rem;padding:0;list-style:none}
+.pack li{border:1px solid var(--glass-line);border-radius:10px;padding:.15rem .6rem;font-size:.88rem}
+.price{font-family:var(--display);font-weight:800;font-size:1.7rem;font-variant-numeric:tabular-nums}
 .price small{font-family:var(--body);font-weight:400;font-size:.85rem;color:var(--muted)}
-.foot{border-top:1px solid var(--glass-line);padding-top:.9rem}
-.fine{margin:2rem 0 0;padding-bottom:3rem;font-size:.85rem;color:var(--muted);max-width:75ch}
+.foot{border-top:1px solid var(--glass-line);padding-top:.8rem}
+.fine{margin:2rem 0 0;padding-bottom:3rem;font-size:.85rem;color:var(--muted);max-width:80ch}
 .fine a{color:var(--teal)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.chip,.surprise,.meter i{transition:none}}
+@media (prefers-reduced-motion:reduce){.chip,.surprise,.item,.meter i{transition:none}}
 </style>
 
 <canvas id="aurora" aria-hidden="true"></canvas>
 
 <header class="wrap">
-  <span class="tag">Planning for late December 2026</span>
-  <h1>Where does winter take you?</h1>
-  <p class="lede">A particle agent builds each destination out of light. Pick one, or let it surprise you.</p>
+  <span class="tag">64 places, planned for late December 2026</span>
+  <h1>What can your budget buy this winter?</h1>
+  <p class="lede">Enter what you can spend per day. A particle agent builds each place that fits, out of light.</p>
 </header>
 
-<section class="wrap" aria-label="Destination explorer">
-  <div class="stage">
-    <canvas id="parts" role="img" aria-label="Particles forming the name of the selected destination"></canvas>
-    <div class="status" id="status" aria-live="polite"></div>
-  </div>
-
-  <div class="controls">
-    <div class="chips" id="chips" role="group" aria-label="Destinations"></div>
-    <div class="right">
-      <button class="surprise" id="surprise">Surprise me</button>
+<div class="wrap layout">
+  <section class="search card" aria-label="Search by budget">
+    <div class="field">
+      <label for="budget">Daily budget per person, in USD</label>
+      <div class="money"><span aria-hidden="true">$</span><input id="budget" type="number" inputmode="numeric" min="0" step="10" value="200" placeholder="200"></div>
+    </div>
+    <div class="chips" id="quick" role="group" aria-label="Quick budgets" style="margin-bottom:.9rem">
+      <button class="chip" data-b="50" aria-pressed="false">$50</button>
+      <button class="chip" data-b="100" aria-pressed="false">$100</button>
+      <button class="chip" data-b="200" aria-pressed="true">$200</button>
+      <button class="chip" data-b="400" aria-pressed="false">$400</button>
+    </div>
+    <div class="field">
+      <label for="q">Search a place or country</label>
+      <input class="txt" id="q" type="search" placeholder="Try Japan, Lisbon or beach" autocomplete="off">
+    </div>
+    <div class="field">
+      <span class="lbl">Type of trip</span>
+      <div class="chips filters" role="group" aria-label="Type of trip">
+        <button class="chip" data-f="all" aria-pressed="true">All</button>
+        <button class="chip" data-f="snow" aria-pressed="false">Snow</button>
+        <button class="chip" data-f="sun" aria-pressed="false">Sun</button>
+        <button class="chip" data-f="city" aria-pressed="false">City lights</button>
+        <button class="chip" data-f="wild" aria-pressed="false">Wild</button>
+        <button class="chip" data-f="clean" aria-pressed="false">Cleanest air</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field" style="margin:0;flex:1;min-width:150px">
+        <label for="sort">Sort by</label>
+        <select class="txt" id="sort"><option value="best">Best match</option><option value="cheap">Cheapest first</option><option value="warm">Warmest first</option><option value="clean">Cleanest air first</option></select>
+      </div>
       <div class="unit" role="group" aria-label="Temperature unit">
         <button data-u="C" aria-pressed="true">°C</button>
         <button data-u="F" aria-pressed="false">°F</button>
       </div>
     </div>
-  </div>
-  <div class="chips filters" role="group" aria-label="Filter destinations">
-    <button class="chip" data-f="all" aria-pressed="true">All</button>
-    <button class="chip" data-f="snow" aria-pressed="false">Snow</button>
-    <button class="chip" data-f="sun" aria-pressed="false">Sun</button>
-    <button class="chip" data-f="city" aria-pressed="false">City lights</button>
-    <button class="chip" data-f="clean" aria-pressed="false">Cleanest air</button>
-  </div>
+  </section>
 
-  <article class="panel" id="panel"></article>
+  <section class="right" aria-label="Selected destination">
+    <div class="stage" id="stage">
+      <canvas id="parts" role="img" aria-label="Particles forming the name of the selected destination"></canvas>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+    <article class="panel card" id="panel"></article>
+  </section>
 
-  <p class="fine">Temperature and daily budgets for Lapland, Edinburgh, St Lucia and the Mekong Delta come from <a href="https://roughguides.com/articles/best-places-to-travel-in-december">Rough Guides</a>; Vienna's budget and Goa's temperature come from <a href="https://www.hostelworld.com/blog/best-places-to-travel/december/">Hostelworld</a>. Entries marked est. are my own estimates. Air quality is a typical December level on the US AQI scale, not a live reading: Dubai and Goa-area cities can spike on dusty days, so check a live map such as <a href="https://www.iqair.com/">IQAir</a> before you fly. Prices are USD per person per day for food, lodging and activities, excluding flights.</p>
-</section>
+  <section class="results" aria-label="Matching destinations">
+    <p class="summary" id="summary" aria-live="polite"></p>
+    <div class="list" id="list"></div>
+    <div class="row" style="margin-top:.6rem"><button class="surprise" id="surprise">Surprise me</button></div>
+  </section>
+</div>
+
+<p class="wrap fine">Prices are per person per day in USD for lodging, food and local transport, excluding flights, shown from budget travel up to mid-range. "Fits" means the mid-range price is within your budget; "Tight budget" means only the budget end is. Lapland, Edinburgh, St Lucia, the Mekong Delta and Costa Rica's Osa Peninsula use figures from <a href="https://roughguides.com/articles/best-places-to-travel-in-december">Rough Guides</a>, and part of Vienna's and Goa's come from <a href="https://www.hostelworld.com/blog/best-places-to-travel/december/">Hostelworld</a>. The other places are my estimates, based on the daily-cost ranges in <a href="https://withautopilot.com/blog/daily-travel-budget-by-country">Autopilot's</a> and <a href="https://www.tripbase.com/articles/cheapest-countries-to-travel/">Tripbase's</a> country guides, which differ by a few dollars, plus general December climate. Temperatures are typical lows and highs, not forecasts. Air quality is a typical December level on the US AQI scale, not a live reading: Kathmandu, Hanoi and Jaipur are often smoggy in winter, so check a live map such as <a href="https://www.iqair.com/">IQAir</a> before you fly.</p>
 
 <script>
-const D=[
- {n:"Lapland",c:"Finland",t:"snow",lo:-13,hi:-6,aqi:15,p:[150,250],why:"Northern Lights, huskies and Santa's village.",pack:["Thermal base layers","Insulated parka","Snow boots","Wool hat and mittens","Hand warmers"]},
- {n:"Vienna",c:"Austria",t:"city",lo:1,hi:4,aqi:45,p:[55,55],from:true,why:"Christmas markets, standing-room opera and coffee houses.",pack:["Warm coat","Scarf and gloves","Waterproof shoes","Smart outfit for the opera"]},
- {n:"Edinburgh",c:"Scotland",t:"city",lo:1,hi:5,aqi:28,p:[150,200],why:"Hogmanay street party and castle views.",pack:["Waterproof jacket","Layers","Sturdy boots","Compact umbrella"]},
- {n:"Niseko",c:"Japan",t:"snow",lo:-8,hi:-2,aqi:22,p:[200,250],est:true,why:"Deep powder and backcountry skiing from December.",pack:["Ski jacket and pants","Goggles","Thermal socks","Lip balm and sunscreen"]},
- {n:"Mekong Delta",c:"Vietnam",t:"sun",lo:22,hi:28,aqi:75,p:[60,120],why:"Floating markets in the dry season.",pack:["Light cotton clothes","Sun hat","Mosquito repellent","Rain poncho","Sandals"]},
- {n:"Goa",c:"India",t:"sun",lo:22,hi:33,aqi:80,p:[45,90],est:true,why:"Beach shacks, sunsets and peak-season parties.",pack:["Swimwear","Linen shirts","Sunscreen SPF 50","Flip-flops","Light jacket for evenings"]},
- {n:"Dubai",c:"UAE",t:"city",lo:19,hi:26,aqi:95,p:[110,200],est:true,why:"Mild desert days, skyline and desert safaris.",pack:["Light layers","Modest outfit for malls and mosques","Sunglasses","Mask for dusty days"]},
- {n:"St Lucia",c:"Caribbean",t:"sun",lo:24,hi:29,aqi:20,p:[150,250],why:"Pitons hikes, snorkelling and clean sea air.",pack:["Swimwear","Reef-safe sunscreen","Water shoes","Light rain jacket"]}
+/*DATA*/
+const PK={
+  cold:["Thermal base layers","Insulated parka","Snow boots","Hat, gloves and scarf"],
+  snow:["Ski jacket and pants","Thermal base layers","Goggles","Lip balm and sunscreen"],
+  cool:["Warm coat","Scarf and gloves","Waterproof shoes","Layers"],
+  mild:["Light jacket","Layers","Comfortable walking shoes","Compact umbrella"],
+  warm:["Light cotton clothes","Sunscreen","Hat and sunglasses","Comfortable sandals"],
+  beach:["Swimwear","Reef-safe sunscreen","Linen shirts","Flip-flops"],
+  tropic:["Quick-dry clothes","Mosquito repellent","Rain poncho","Sandals"],
+  desert:["Light layers","Sunglasses","Warm layer for evenings","Modest outfit for sites"],
+  hike:["Hiking boots","Rain jacket","Layers","Daypack"],
+  safari:["Neutral-coloured clothes","Warm layer for dawn drives","Hat and sunscreen","Binoculars"]
+};
+// name, country, type, temp low, temp high (C), AQI, price low, price high (USD/day), pack key, why, extra pack items, estimate flag
+const RAW=[
+["Lapland","Finland","snow",-13,-6,15,150,250,"cold","Northern Lights, huskies and Santa's village.",["Hand warmers"],0],
+["Vienna","Austria","city",1,4,45,55,120,"cool","Christmas markets, standing-room opera and coffee houses.",["Smart outfit for the opera"],1],
+["Edinburgh","Scotland","city",1,5,28,150,200,"mild","Hogmanay street party and castle views.",[],0],
+["Niseko","Japan","snow",-8,-2,22,200,250,"snow","Deep powder and backcountry skiing from December.",[],1],
+["Mekong Delta","Vietnam","sun",22,28,75,60,120,"tropic","Floating markets in the dry season.",["Sun hat"],0],
+["Goa","India","sun",22,33,80,45,90,"beach","Beach shacks, sunsets and peak-season parties.",["Light jacket for evenings"],1],
+["Dubai","UAE","city",19,26,95,110,200,"desert","Mild desert days, skyline and desert safaris.",["Mask for dusty days"],1],
+["St Lucia","Caribbean","sun",24,29,20,150,250,"beach","Pitons hikes, snorkelling and clean sea air.",["Water shoes"],0],
+["Bangkok","Thailand","city",24,32,105,30,90,"warm","Street food, temples and rooftop bars in the cooler, dry season.",["Temple-ready cover-ups"],1],
+["Phuket","Thailand","sun",25,32,45,35,100,"beach","Warm sea, calm beaches and island-hopping in peak season.",[],1],
+["Chiang Mai","Thailand","city",15,29,75,28,70,"warm","Night markets, mountain temples and cool, dry evenings.",["Light jacket for cool nights"],1],
+["Hanoi","Vietnam","city",15,21,135,20,55,"mild","Old Quarter street food, egg coffee and misty lakes.",["Face mask for smoggy days"],1],
+["Hoi An","Vietnam","sun",19,24,55,25,60,"mild","Lantern-lit old town, tailors and a short ride to the beach.",["Rain poncho"],1],
+["Siem Reap","Cambodia","city",21,31,65,22,60,"warm","Angkor Wat at sunrise in the dry, comfortable season.",["Modest outfit for temples"],1],
+["Bali","Indonesia","sun",25,31,55,25,90,"tropic","Rice terraces, surf and temples between rain showers.",[],1],
+["Galle","Sri Lanka","sun",24,31,50,25,70,"beach","Fort walls, south-coast beaches and whale watching.",[],1],
+["Kathmandu","Nepal","city",4,19,165,18,45,"cool","Temples, mountain views and trek planning. Winter smog is heavy.",["Face mask for smog"],1],
+["Jaipur","India","city",9,24,140,18,50,"warm","Forts and palaces in sunny, crisp weather.",["Light jacket for cool nights","Face mask"],1],
+["Kerala","India","sun",23,32,70,20,60,"warm","Houseboats on the backwaters and spice-garden walks.",["Mosquito repellent"],1],
+["Tokyo","Japan","city",3,12,45,75,170,"cool","Winter illuminations, ramen and crisp, clear days.",[],1],
+["Kyoto","Japan","city",2,12,40,70,160,"cool","Quiet temples and the last autumn leaves.",[],1],
+["Seoul","South Korea","city",-5,4,85,60,140,"cool","Palaces, street food and heated spa houses in the cold.",["Thermal base layers"],1],
+["Singapore","Singapore","city",24,30,50,65,180,"tropic","Light shows, hawker centres and a cooler, rainy season.",[],1],
+["El Nido","Philippines","sun",24,30,35,35,100,"beach","Limestone lagoons and island-hopping in the dry season.",["Water shoes"],1],
+["Maldives","Maldives","sun",26,30,30,110,350,"beach","Overwater stays, snorkelling and calm dry-season seas.",["Water shoes"],1],
+["Muscat","Oman","sun",19,27,80,60,150,"desert","Mild coast, souks and desert wadis.",[],1],
+["Petra","Jordan","wild",4,15,55,55,120,"desert","Rose-red rock city with cold nights and quiet trails.",["Sturdy walking shoes"],1],
+["Lisbon","Portugal","city",9,15,30,60,130,"mild","Trams, pastel de nata and mild, sunny days.",[],1],
+["Funchal","Portugal","sun",14,20,25,65,130,"mild","Spring-like weather, levada walks and a big New Year fireworks show.",["Swimwear"],1],
+["Seville","Spain","city",5,16,40,60,130,"mild","Tapas, orange trees and Moorish palaces without the summer heat.",[],1],
+["Tenerife","Spain","sun",15,22,30,65,140,"warm","Reliable winter sun and Mount Teide above the clouds.",["Light jacket","Swimwear"],1],
+["Prague","Czechia","city",-2,3,50,45,110,"cold","Christmas markets and a snow-dusted old town.",[],1],
+["Budapest","Hungary","city",0,5,55,40,105,"cool","Thermal baths and ruin bars in the cold.",["Swimwear for the baths"],1],
+["Krakow","Poland","city",-2,3,80,35,95,"cool","Christmas market in the main square, and cheap pierogi.",[],1],
+["Rome","Italy","city",5,13,55,80,170,"mild","Fewer crowds, nativity scenes and long lunches.",[],1],
+["Athens","Greece","city",8,15,45,50,130,"mild","The Acropolis without the summer crowds.",[],1],
+["Reykjavik","Iceland","snow",-1,3,20,110,270,"cold","Northern Lights, geothermal pools and short golden days.",["Swimwear for geothermal pools"],1],
+["Tromsø","Norway","snow",-5,0,12,120,250,"cold","Aurora tours, whale watching and polar night.",[],1],
+["Zermatt","Switzerland","snow",-9,0,18,150,300,"snow","Matterhorn views and car-free village skiing.",[],1],
+["Paris","France","city",3,8,50,90,200,"cool","Christmas windows, museums and cosy cafes.",[],1],
+["Istanbul","Turkey","city",5,10,65,35,100,"cool","Bosphorus ferries, bazaars and hammams.",[],1],
+["Tbilisi","Georgia","city",1,8,70,25,70,"cool","Sulphur baths, wine cellars and quick trips to ski.",[],1],
+["Cappadocia","Turkey","wild",-3,5,40,40,110,"cold","Snowy fairy chimneys and balloon flights.",["Sturdy walking shoes"],1],
+["Marrakech","Morocco","city",6,19,60,30,90,"desert","Souks and riads under mild, bright skies.",[],1],
+["Luxor","Egypt","sun",8,24,90,25,70,"desert","Temples and tombs in comfortable winter heat.",[],1],
+["Cape Town","South Africa","sun",16,26,40,45,120,"warm","Beaches, Table Mountain and wine country in summer.",["Light jacket for windy evenings"],1],
+["Zanzibar","Tanzania","sun",25,31,40,45,130,"beach","Spice tours, Stone Town and white-sand beaches.",[],1],
+["Serengeti","Tanzania","wild",17,28,30,130,350,"safari","Safari season with calving herds on the southern plains.",[],1],
+["Mauritius","Mauritius","sun",24,30,25,70,200,"beach","Lagoons, waterfalls and hot summer weather.",[],1],
+["Mexico City","Mexico","city",6,22,95,40,100,"mild","Museums, tacos and clear winter skies.",[],1],
+["Tulum","Mexico","sun",21,28,35,55,160,"beach","Cenotes, Maya ruins and beach clubs in the dry season.",[],1],
+["Cartagena","Colombia","sun",25,32,45,40,100,"warm","Walled city, colourful streets and hot, dry days.",[],1],
+["Cusco","Peru","wild",3,19,40,35,90,"hike","Gateway to Machu Picchu. It is rainy season, so go prepared.",["Rain poncho"],1],
+["Osa Peninsula","Costa Rica","wild",22,30,20,120,250,"tropic","Wildlife, rainforest and beaches in Costa Rica's wildest corner.",[],0],
+["Buenos Aires","Argentina","city",18,29,55,40,110,"warm","Tango, steak and long summer evenings.",[],1],
+["Torres del Paine","Chile","wild",4,18,15,90,200,"hike","Long summer days for Patagonia trekking.",["Windproof layer"],1],
+["Rio de Janeiro","Brazil","sun",23,31,50,50,130,"beach","Beaches, samba and summer festivals.",[],1],
+["Banff","Canada","snow",-14,-3,15,110,260,"snow","Frozen lakes, skiing and snow-covered peaks.",[],1],
+["New York","USA","city",-2,6,55,130,300,"cool","Holiday windows, ice skating and New Year's Eve.",[],1],
+["Miami","USA","sun",18,25,45,100,250,"beach","Warm beaches, art deco and dry, sunny days.",[],1],
+["Sydney","Australia","sun",19,27,30,85,220,"beach","Harbour fireworks and beach days in summer.",[],1],
+["Queenstown","New Zealand","wild",8,21,12,90,220,"hike","Long summer days for hiking, lakes and bungee.",["Sunscreen"],1],
+["Fiji","Fiji","sun",24,31,20,60,200,"tropic","Island resorts and snorkelling. Humid, with showers.",[],1],
+["Sapporo","Japan","snow",-5,0,25,75,160,"snow","Ramen, hot springs and the build-up to the snow festival.",[],1]
 ];
+const D=RAW.map(([n,c,t,tl,th,aqi,pl,ph,pk,why,x,est])=>({n,c,t,tl,th,aqi,pl,ph,why,est,pack:PK[pk].concat(x)}));
+/*ENDDATA*/
+
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let filter="all",unit="C",cur=null,auto=true,timer=null;
+const $=id=>document.getElementById(id);
+let filter="all",unit="C",budget=200,q="",sort="best",cur=null,auto=true;
 const T=v=>unit==="C"?Math.round(v):Math.round(v*9/5+32);
 const aqiInfo=a=>a<=50?["Good","var(--good)"]:a<=100?["Moderate","var(--mod)"]:["Unhealthy for some","var(--bad)"];
-const visible=()=>D.filter(d=>filter==="all"||(filter==="clean"?d.aqi<=50:d.t===filter));
+const money=d=>d.pl===d.ph?`$${d.pl}`:`$${d.pl}–${d.ph}`;
+const fitOf=d=>budget==null?"":d.ph<=budget?"fit":d.pl<=budget?"tight":"over";
+const BADGE={fit:"Fits",tight:"Tight budget",over:"Over budget"};
+
+function results(){
+  const s=q.trim().toLowerCase();
+  const l=D.filter(d=>(budget==null||d.pl<=budget)&&(!s||(d.n+" "+d.c).toLowerCase().includes(s))&&(filter==="all"||(filter==="clean"?d.aqi<=50:d.t===filter)));
+  const by={cheap:(a,b)=>a.pl-b.pl,warm:(a,b)=>b.th-a.th,clean:(a,b)=>a.aqi-b.aqi,
+    best:(a,b)=>{if(budget==null)return a.pl-b.pl;const fa=a.ph<=budget,fb=b.ph<=budget;if(fa!==fb)return fa?-1:1;return fa?b.ph-a.ph:a.pl-b.pl}};
+  return l.sort(by[sort]);
+}
 
 /* ---------- aurora: four blobs on phase-locked paths (frequencies 1:1:2:3) ---------- */
 (function(){
-  const cv=document.getElementById("aurora"),cx=cv.getContext("2d");let W,H;
+  const cv=$("aurora"),cx=cv.getContext("2d");let W,H;
   const blobs=[{c:"139,61,255",x:.25,y:.3,ax:.22,ay:.18,f:1,ph:0,r:.55},{c:"255,63,164",x:.75,y:.35,ax:.2,ay:.22,f:1,ph:2.1,r:.5},{c:"25,230,210",x:.5,y:.75,ax:.28,ay:.15,f:2,ph:4.2,r:.55},{c:"139,61,255",x:.8,y:.8,ax:.15,ay:.12,f:3,ph:1,r:.4}];
   function size(){W=cv.width=Math.max(160,Math.floor(innerWidth/5));H=cv.height=Math.max(120,Math.floor(innerHeight/5));draw(performance.now())}
   function draw(ms){
@@ -137,7 +270,7 @@ const visible=()=>D.filter(d=>filter==="all"||(filter==="clean"?d.aqi<=50:d.t===
 })();
 
 /* ---------- particle agent ---------- */
-const cv=document.getElementById("parts"),ctx=cv.getContext("2d");
+const cv=$("parts"),ctx=cv.getContext("2d");
 let W=0,H=0,dpr=1,P=[],mx=-999,my=-999,pointerIn=false;
 const PAL=[[25,230,210],[139,61,255],[255,63,164]];
 function pal(u){u=((u%1)+1)%1*3;const i=Math.floor(u),f=u-i,a=PAL[i%3],b=PAL[(i+1)%3];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
@@ -186,43 +319,64 @@ function frame(ms){
 cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;pointerIn=true});
 cv.addEventListener("pointerleave",()=>pointerIn=false);
 
-/* ---------- panel + selection ---------- */
+/* ---------- panel, list, selection ---------- */
 function renderPanel(){
-  if(!cur)return;const d=cur,[lab,col]=aqiInfo(d.aqi);
-  const price=d.from?`from $${d.p[0]}`:`$${d.p[0]}–${d.p[1]}`;
-  document.getElementById("panel").innerHTML=`
-   <div><h2>${d.n}</h2><p class="where">${d.c}</p><p class="temp">${T(d.lo)}° to ${T(d.hi)}°</p><p class="lbl">Typical December daytime range</p><p class="why">${d.why}</p></div>
+  if(!cur)return;const d=cur,[lab,col]=aqiInfo(d.aqi),f=fitOf(d);
+  $("panel").innerHTML=`
+   <div><h2>${d.n}</h2><p class="where">${d.c}${f?` <span class="badge ${f}">${BADGE[f]}</span>`:""}</p><p class="temp">${T(d.tl)}° to ${T(d.th)}°</p><p class="lbl">Typical December low to high</p><p class="why">${d.why}</p></div>
    <div>
      <div class="row"><span class="lbl">Air quality (AQI)</span><span class="aqi" style="--c:${col}"><i class="dot"></i>${d.aqi} ${lab}</span></div>
-     <div class="meter" style="--c:${col};--w:${Math.min(100,d.aqi/150*100)}%"><i></i></div>
+     <div class="meter" style="--c:${col};--w:${Math.min(100,d.aqi/170*100)}%"><i></i></div>
      <span class="lbl">Pack this</span>
      <ul class="pack">${d.pack.map(x=>`<li>${x}</li>`).join("")}</ul>
-     <div class="foot row"><span class="lbl">Per person, per day${d.est?" (est.)":""}</span><span class="price">${price}<small> USD</small></span></div>
+     <div class="foot row"><span class="lbl">Per person, per day${d.est?" (est.)":""}</span><span class="price">${money(d)}<small> USD</small></span></div>
    </div>`;
 }
-function renderChips(){
-  const list=visible(),box=document.getElementById("chips");
-  box.innerHTML=list.map(d=>`<button class="chip" data-n="${d.n}" aria-pressed="${cur&&cur.n===d.n}">${d.n}</button>`).join("");
-  box.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{auto=false;select(D.find(x=>x.n===b.dataset.n))});
+function renderList(){
+  const l=results(),box=$("list");
+  let s;
+  if(budget==null)s=`${l.length} places. Enter a budget to see what fits.`;
+  else if(!l.length)s=`Nothing matches $${budget} a day in December. Try a higher budget or clear the search.`;
+  else{const fit=l.filter(d=>d.ph<=budget).length;s=`${l.length} places work at $${budget} a day: ${fit} comfortably, ${l.length-fit} on a tight budget.`}
+  $("summary").textContent=s;
+  box.innerHTML=l.length?l.map(d=>{
+    const [lab,col]=aqiInfo(d.aqi),f=fitOf(d);
+    return `<button class="item" data-n="${d.n}" aria-pressed="${!!cur&&cur.n===d.n}">
+      <span><b>${d.n}</b><small>${d.c}</small></span><span class="px">${money(d)}</span>
+      <span class="sub"><span>${T(d.tl)}° to ${T(d.th)}°</span><span class="aqi" style="--c:${col}"><i class="dot"></i>AQI ${d.aqi}</span>${f&&f!=="over"?`<span class="badge ${f}">${BADGE[f]}</span>`:""}</span>
+    </button>`}).join(""):`<p class="empty">No places to show.</p>`;
 }
-function select(d){
-  cur=d;form(d);renderPanel();renderChips();
-  document.getElementById("status").textContent="Agent built "+d.n+", "+d.c;
+function reveal(el){const l=$("list");l.scrollTop=el.offsetTop-l.clientHeight/2+el.offsetHeight/2}
+function select(d,o={}){
+  cur=d;form(d);renderPanel();
+  document.querySelectorAll(".item").forEach(b=>{const on=b.dataset.n===d.n;b.setAttribute("aria-pressed",on);if(on&&o.reveal)reveal(b)});
+  $("status").textContent="Agent built "+d.n+", "+d.c;
   cv.setAttribute("aria-label","Particles forming the name "+d.n);
+  if(o.scroll&&matchMedia("(max-width:900px)").matches)$("stage").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
 }
-document.querySelectorAll(".filters .chip").forEach(b=>b.onclick=()=>{
-  filter=b.dataset.f;document.querySelectorAll(".filters .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  const l=visible();if(!l.includes(cur)){auto=false;select(l[0])}else renderChips();
-});
-document.querySelectorAll(".unit button").forEach(b=>b.onclick=()=>{unit=b.dataset.u;document.querySelectorAll(".unit button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderPanel()});
-document.getElementById("surprise").onclick=()=>{auto=false;const l=visible().filter(x=>x!==cur);select(l[Math.floor(Math.random()*l.length)]||cur)};
-function tick(){if(!auto||document.hidden)return;const l=visible(),i=l.indexOf(cur);select(l[(i+1)%l.length])}
+function refresh(){
+  renderList();
+  document.querySelectorAll("#quick .chip").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.b===budget)));
+  const l=results();
+  if(l.length&&!l.includes(cur))select(l[0]);else renderPanel();
+}
+
+$("budget").addEventListener("input",e=>{const v=e.target.value.trim();budget=v===""?null:Math.max(0,parseFloat(v));if(Number.isNaN(budget))budget=null;refresh()});
+document.querySelectorAll("#quick .chip").forEach(b=>b.onclick=()=>{$("budget").value=b.dataset.b;budget=+b.dataset.b;refresh()});
+$("q").addEventListener("input",e=>{q=e.target.value;refresh()});
+$("sort").addEventListener("change",e=>{sort=e.target.value;refresh()});
+document.querySelectorAll(".filters .chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll(".filters .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));refresh()});
+document.querySelectorAll(".unit button").forEach(b=>b.onclick=()=>{unit=b.dataset.u;document.querySelectorAll(".unit button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList();renderPanel()});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".item");if(b)select(D.find(x=>x.n===b.dataset.n),{scroll:true})});
+$("surprise").onclick=()=>{const l=results().filter(x=>x!==cur);if(l.length)select(l[Math.floor(Math.random()*l.length)],{reveal:true,scroll:true})};
+addEventListener("pointerdown",()=>auto=false);addEventListener("keydown",()=>auto=false);
+function tick(){if(!auto||document.hidden)return;const l=results();if(!l.length)return;select(l[(l.indexOf(cur)+1)%l.length],{reveal:true})}
 
 function start(){
   setup();
   new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.floor(r.width)!==W||Math.floor(r.height)!==H)setup()}).observe(cv);
-  select(D[0]);
-  if(!RM){requestAnimationFrame(frame);timer=setInterval(tick,5500)}
+  refresh();
+  if(!RM){requestAnimationFrame(frame);setInterval(tick,5500)}
 }
 (document.fonts&&document.fonts.load?document.fonts.load('800 60px "Bricolage Grotesque"').catch(()=>{}):Promise.resolve()).then(start);
 </script>
