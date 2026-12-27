@@ -1,9 +1,11 @@
 # Winter Sun Atlas
 
-A December travel planner. Enter a daily budget in dollars and it lists the destinations that fit, from 64 places across Asia, Europe, Africa, the Americas and Oceania. A particle agent assembles each destination's name out of thousands of glowing dots, over a slow aurora of purple, pink, turquoise and black.
+A December travel planner. Enter a daily budget in dollars and a trip length in days, and it lists the destinations that fit, from 64 places across Asia, Europe, Africa, the Americas and Oceania. A particle agent assembles each destination's name out of thousands of glowing dots over a picture of the place, on a slow aurora of purple, pink, turquoise and black.
 
 For each destination the page shows:
 
+- a picture of the place (see "Pictures" below)
+- a short day-by-day itinerary for your trip length, with the estimated total cost
 - typical December low and high temperature, with a °C/°F toggle
 - typical air quality (US AQI)
 - what to pack
@@ -12,8 +14,13 @@ For each destination the page shows:
 ## Using it
 
 - Type a daily budget, or tap $50, $100, $200 or $400. "Fits" means the mid-range price is within budget. "Tight budget" means only the budget end is.
+- Set the trip length from 1 to 14 days, or tap 3, 5, 7 or 10 days. The plan is on the "plan" tab; "Overview" shows air quality, packing and price.
 - Search by place or country, filter by snow, sun, city lights, wild or cleanest air, and sort by best match, price, warmth or air quality.
 - Click a result to watch the agent build it. "Surprise me" picks one at random.
+
+## Pictures
+
+Each place has an illustration drawn by the page itself. To use real photos on the GitHub Pages site, add a `photos` folder next to `index.html` and put a JPEG in it named after the place in lowercase with dashes: `lisbon.jpg`, `rio-de-janeiro.jpg`, `tromso.jpg`, `st-lucia.jpg`. A photo replaces the illustration automatically; places without one keep the illustration. Use photos you own or that are licensed for reuse.
 
 ## Run it
 
@@ -21,4 +28,4 @@ It is a single self-contained file. Open `index.html` in a browser. Fonts load f
 
 ## Data notes
 
-Figures for Lapland, Edinburgh, St Lucia, the Mekong Delta and Costa Rica's Osa Peninsula come from Rough Guides, and part of Vienna's and Goa's from Hostelworld. All other places are estimates based on the daily-cost ranges in the Autopilot and Tripbase country guides, plus general December climate. Temperatures are typical, not forecasts. Air quality is a typical December level, not a live reading.
+Figures for Lapland, Edinburgh, St Lucia, the Mekong Delta and Costa Rica's Osa Peninsula come from Rough Guides, and part of Vienna's and Goa's from Hostelworld. All other places are estimates based on the daily-cost ranges in the Autopilot and Tripbase country guides, plus general December climate. Temperatures are typical, not forecasts. Air quality is a typical December level, not a live reading. Day plans list well-known sights in rough priority order; check opening hours and winter closures before you go.

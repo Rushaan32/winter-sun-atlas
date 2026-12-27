@@ -1,5 +1,5 @@
 <title>Winter Sun Atlas</title>
-<meta name="claude:search" content="A December travel planner with a budget search. Type a daily budget in dollars and it lists the destinations that fit, from 64 places across Asia, Europe, Africa, the Americas and Oceania. A particle agent assembles each place name out of glowing dots over a slow aurora of purple, pink, turquoise and black. Each place shows typical temperature, air quality, what to pack and daily cost.">
+<meta name="claude:search" content="A December travel planner with a budget search and a trip-length setting. Type a daily budget in dollars and a number of days and it lists the destinations that fit, from 64 places across Asia, Europe, Africa, the Americas and Oceania, each with a short day-by-day itinerary. A particle agent assembles each place name out of glowing dots over a slow aurora of purple, pink, turquoise and black. Each place shows typical temperature, air quality, what to pack and daily cost.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
@@ -51,23 +51,42 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
 .summary{margin:0 0 .7rem;font-size:.92rem;color:var(--muted)}
 .list{position:relative;max-height:min(68vh,620px);overflow:auto;padding-right:.3rem}
 @media (max-width:900px){.list{max-height:460px}}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .6rem;align-items:center;text-align:left;width:100%;border:1px solid var(--glass-line);background:var(--glass);border-radius:14px;padding:.6rem .8rem;margin-bottom:.5rem;transition:border-color .2s,transform .15s}
+.item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:.1rem .6rem;align-items:center;text-align:left;width:100%;border:1px solid var(--glass-line);background:var(--glass);border-radius:14px;padding:.6rem .8rem;margin-bottom:.5rem;transition:border-color .2s,transform .15s}
 .item:hover{transform:translateX(3px);border-color:var(--teal)}
 .item[aria-pressed="true"]{border-color:var(--teal);background:linear-gradient(90deg,rgba(139,61,255,.4),rgba(255,63,164,.28))}
 .item b{font-family:var(--display);font-size:1.05rem}
 .item small{color:var(--muted);margin-left:.4rem}
+.thumb{grid-row:1/3;width:52px;height:52px;border-radius:12px;overflow:hidden;align-self:center}
+.thumb svg{display:block;width:100%;height:100%}
 .px{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-.sub{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-items:center;font-size:.82rem;color:var(--muted)}
+.sub{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-items:center;font-size:.82rem;color:var(--muted)}
 .badge{font-size:.72rem;font-weight:700;border-radius:99px;padding:.02rem .55rem;border:1px solid;white-space:nowrap}
 .badge.fit{color:var(--good);border-color:var(--good)}.badge.tight{color:var(--mod);border-color:var(--mod)}.badge.over{color:var(--bad);border-color:var(--bad)}
 .empty{padding:1rem;color:var(--muted);border:1px dashed var(--glass-line);border-radius:14px}
 
 /* stage + panel */
-.stage{position:relative;height:clamp(180px,26vw,280px)}
+.stage{position:relative;height:clamp(150px,19vw,230px);border-radius:24px;overflow:hidden;border:1px solid var(--glass-line)}
+.pic{position:absolute;inset:0}
+.pic svg,.pic .photo{display:block;width:100%;height:100%;object-fit:cover}
+.pic .photo{position:absolute;inset:0}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,4,15,.3),rgba(7,4,15,.62))}
 #parts{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.status{position:absolute;left:0;right:0;bottom:-.2rem;text-align:center;font-size:.85rem;color:var(--muted)}
-.panel{margin-top:.8rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.4rem}
-@media (max-width:640px){.panel{grid-template-columns:minmax(0,1fr)}}
+.status{position:absolute;left:0;right:0;bottom:.45rem;text-align:center;font-size:.82rem;color:var(--fg);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.panel{margin-top:.8rem}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem 1rem;flex-wrap:wrap}
+.ptemp{text-align:right}
+.tabs{display:flex;gap:.4rem;margin:.9rem 0 .7rem}
+.pbody{max-height:clamp(220px,calc(100vh - 560px),420px);overflow:auto;padding-right:.3rem}
+@media (max-width:900px){.pbody{max-height:none;overflow:visible}.ptemp{text-align:left}}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
+@media (max-width:640px){.info{grid-template-columns:minmax(0,1fr)}}
+.cost{margin:0 0 .8rem;font-size:.95rem}
+.cost b{font-family:var(--display);font-size:1.35rem}
+.days{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.day{border-left:2px solid var(--teal);padding:.05rem 0 .05rem .8rem}
+.day h3{margin:0 0 .2rem;font-size:.95rem;font-family:var(--display)}
+.day ul{margin:0;padding-left:1.1rem;font-size:.92rem}
+.day li{margin:.1rem 0}
 .panel h2{font-family:var(--display);font-size:clamp(1.5rem,3.5vw,2rem);margin:0;letter-spacing:-.02em;line-height:1.05}
 .where{color:var(--muted);margin:.2rem 0 .6rem}
 .temp{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,6vw,3.2rem);line-height:1;background:linear-gradient(90deg,var(--teal),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;margin:0}
@@ -91,7 +110,7 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
 <header class="wrap">
   <span class="tag">64 places, planned for late December 2026</span>
   <h1>What can your budget buy this winter?</h1>
-  <p class="lede">Enter what you can spend per day. A particle agent builds each place that fits, out of light.</p>
+  <p class="lede">Enter what you can spend per day and how long you are going. A particle agent builds each place that fits, out of light, and plans your days.</p>
 </header>
 
 <div class="wrap layout">
@@ -105,6 +124,16 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
       <button class="chip" data-b="100" aria-pressed="false">$100</button>
       <button class="chip" data-b="200" aria-pressed="true">$200</button>
       <button class="chip" data-b="400" aria-pressed="false">$400</button>
+    </div>
+    <div class="field">
+      <label for="days">Trip length, in days (1 to 14)</label>
+      <input class="txt" id="days" type="number" inputmode="numeric" min="1" max="14" step="1" value="5">
+    </div>
+    <div class="chips" id="dchips" role="group" aria-label="Quick trip lengths" style="margin-bottom:.9rem">
+      <button class="chip" data-d="3" aria-pressed="false">3 days</button>
+      <button class="chip" data-d="5" aria-pressed="true">5 days</button>
+      <button class="chip" data-d="7" aria-pressed="false">7 days</button>
+      <button class="chip" data-d="10" aria-pressed="false">10 days</button>
     </div>
     <div class="field">
       <label for="q">Search a place or country</label>
@@ -135,6 +164,7 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
 
   <section class="right" aria-label="Selected destination">
     <div class="stage" id="stage">
+      <div class="pic" id="pic" aria-hidden="true"></div>
       <canvas id="parts" role="img" aria-label="Particles forming the name of the selected destination"></canvas>
       <div class="status" id="status" aria-live="polite"></div>
     </div>
@@ -148,7 +178,7 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
   </section>
 </div>
 
-<p class="wrap fine">Prices are per person per day in USD for lodging, food and local transport, excluding flights, shown from budget travel up to mid-range. "Fits" means the mid-range price is within your budget; "Tight budget" means only the budget end is. Lapland, Edinburgh, St Lucia, the Mekong Delta and Costa Rica's Osa Peninsula use figures from <a href="https://roughguides.com/articles/best-places-to-travel-in-december">Rough Guides</a>, and part of Vienna's and Goa's come from <a href="https://www.hostelworld.com/blog/best-places-to-travel/december/">Hostelworld</a>. The other places are my estimates, based on the daily-cost ranges in <a href="https://withautopilot.com/blog/daily-travel-budget-by-country">Autopilot's</a> and <a href="https://www.tripbase.com/articles/cheapest-countries-to-travel/">Tripbase's</a> country guides, which differ by a few dollars, plus general December climate. Temperatures are typical lows and highs, not forecasts. Air quality is a typical December level on the US AQI scale, not a live reading: Kathmandu, Hanoi and Jaipur are often smoggy in winter, so check a live map such as <a href="https://www.iqair.com/">IQAir</a> before you fly.</p>
+<p class="wrap fine">Prices are per person per day in USD for lodging, food and local transport, excluding flights, shown from budget travel up to mid-range. "Fits" means the mid-range price is within your budget; "Tight budget" means only the budget end is. Lapland, Edinburgh, St Lucia, the Mekong Delta and Costa Rica's Osa Peninsula use figures from <a href="https://roughguides.com/articles/best-places-to-travel-in-december">Rough Guides</a>, and part of Vienna's and Goa's come from <a href="https://www.hostelworld.com/blog/best-places-to-travel/december/">Hostelworld</a>. The other places are my estimates, based on the daily-cost ranges in <a href="https://withautopilot.com/blog/daily-travel-budget-by-country">Autopilot's</a> and <a href="https://www.tripbase.com/articles/cheapest-countries-to-travel/">Tripbase's</a> country guides, which differ by a few dollars, plus general December climate. Pictures are illustrations drawn by the page, not photographs. Each day plan lists well-known sights in rough order of priority, with slow days added on longer trips. Opening hours and winter closures vary, so check before you go and book popular things ahead (Hogmanay, Robben Island, the Machu Picchu train). Temperatures are typical lows and highs, not forecasts. Air quality is a typical December level on the US AQI scale, not a live reading: Kathmandu, Hanoi and Jaipur are often smoggy in winter, so check a live map such as <a href="https://www.iqair.com/">IQAir</a> before you fly.</p>
 
 <script>
 /*DATA*/
@@ -231,12 +261,160 @@ const RAW=[
 ["Fiji","Fiji","sun",24,31,20,60,200,"tropic","Island resorts and snorkelling. Humid, with showers.",[],1],
 ["Sapporo","Japan","snow",-5,0,25,75,160,"snow","Ramen, hot springs and the build-up to the snow festival.",[],1]
 ];
-const D=RAW.map(([n,c,t,tl,th,aqi,pl,ph,pk,why,x,est])=>({n,c,t,tl,th,aqi,pl,ph,why,est,pack:PK[pk].concat(x)}));
+const ACT={
+"Lapland":["Meet reindeer and huskies on a farm visit","Chase the Northern Lights on an evening aurora tour","Visit Santa Claus Village on the Arctic Circle","Go snowmobiling or snowshoeing in the forest","Try a smoke sauna followed by an ice dip","Visit a snow castle or ice hotel","Cross-country ski on a marked trail","Eat a Lappish dinner of reindeer or salmon"],
+"Vienna":["Walk the Ringstrasse and see the Hofburg","Browse the Christmas market at Rathausplatz","Tour Schönbrunn Palace and its gardens","Have Sachertorte in a coffee house","Stand for an opera at the State Opera","See Klimt's The Kiss at the Belvedere","Ride the Prater Ferris wheel","Stroll the Naschmarkt for local food"],
+"Edinburgh":["Tour Edinburgh Castle","Walk the Royal Mile","Browse the Christmas market in Princes Street Gardens","Climb Arthur's Seat for the views","Explore Old Town closes and a whisky tasting","Join the Hogmanay street party (book ahead)","Walk Dean Village and the Water of Leith","Day trip to Stirling Castle or Rosslyn Chapel"],
+"Niseko":["Ski or snowboard the Niseko United powder runs","Take a guided backcountry tour","Soak in an onsen after skiing","Night ski at Grand Hirafu","Eat Hokkaido soup curry and seafood","Snowshoe through the birch forest","Try snowmobiling or fat-biking","Rest day with a spa and a village stroll"],
+"Mekong Delta":["Float through the Cai Rang floating market at dawn","Cruise the canals by small boat","Visit coconut candy workshops and fruit orchards","Cycle through village paths","Stay in a homestay near Ben Tre","Walk the Ninh Kieu waterfront in Can Tho","Taste rice paper and river fish dishes","Day trip to the Sa Dec flower village"],
+"Goa":["Walk Baga and Calangute beaches at sunset","See the churches of Old Goa","Wander Fontainhas, the Latin Quarter of Panjim","Spend a day at quieter Palolem or Agonda beach","Browse the Anjuna flea market (Wednesdays)","Eat fish curry at a beach shack","Take a spice plantation tour","Day trip to Dudhsagar Falls"],
+"Dubai":["See the view from the Burj Khalifa","Walk Dubai Mall and watch the fountain show","Explore Al Fahidi and cross the creek by abra","Browse the Gold and Spice Souks","Go on an evening desert safari","Relax on Jumeirah Beach","Visit the Museum of the Future","Day trip to Abu Dhabi's Sheikh Zayed Mosque"],
+"St Lucia":["Hike Gros Piton with a guide","Snorkel the reef at Anse Chastanet","Soak in the Sulphur Springs mud baths","Take a catamaran along the west coast","Visit Marigot Bay","Explore Pigeon Island National Landmark","Join the Friday street party in Gros Islet","Tour a cocoa plantation"],
+"Bangkok":["Tour the Grand Palace","See the reclining Buddha at Wat Pho","Ride a ferry to Wat Arun at sunset","Eat street food in Yaowarat (Chinatown)","Browse Chatuchak Weekend Market","Take a long-tail boat through Thonburi's canals","Visit Jim Thompson House","Watch the sunset from a rooftop bar"],
+"Phuket":["Relax on Kata or Karon beach","See the Big Buddha viewpoint","Take a boat trip to the Phi Phi Islands","Wander Phuket Old Town's Sino-Portuguese streets","Day trip to Phang Nga Bay","Watch the sunset at Promthep Cape","Eat at the Sunday Walking Street market","Spend a lazy beach day"],
+"Chiang Mai":["Climb to Wat Phra That Doi Suthep","Wander the Old City temples","Visit an ethical elephant sanctuary","Browse the Sunday Walking Street market","Take a Thai cooking class","Drive up Doi Inthanon National Park","Eat khao soi at a local shop","Have a Thai massage"],
+"Hanoi":["Walk the Old Quarter and eat bun cha","Stroll around Hoan Kiem Lake","See the Ho Chi Minh Mausoleum and One Pillar Pagoda","Try egg coffee in a hidden cafe","Watch a water puppet show","Tour the Temple of Literature","Visit the Hoa Lo Prison museum","Day trip to Ninh Binh or Ha Long Bay"],
+"Hoi An":["Walk the lantern-lit Ancient Town at night","Cross the Japanese Covered Bridge","Get clothes tailored","Cycle to An Bang Beach","Take a cooking class with a market tour","Ride a basket boat at Cam Thanh coconut village","Visit the My Son ruins at sunrise","Eat cao lau and banh mi"],
+"Siem Reap":["Watch sunrise at Angkor Wat","Explore Bayon and Angkor Thom","See Ta Prohm's tree-covered ruins","Visit Banteay Srei temple","Float past stilt villages on Tonle Sap","Eat on Pub Street and browse the Night Market","See the Phare Cambodian Circus","Take a Khmer cooking class"],
+"Bali":["Walk the Tegallalang rice terraces","Watch the sunset at Uluwatu Temple","Surf or relax at Canggu or Uluwatu","Explore Ubud's Monkey Forest and market","Hike Mount Batur for sunrise","Visit the Tirta Empul holy spring","Snorkel at Nusa Penida","Take a Balinese cooking class or spa"],
+"Galle":["Walk the Galle Fort ramparts at sunset","Browse the fort's shops and cafes","Relax at Unawatuna beach","Go whale watching from Mirissa","See sea turtles at Hikkaduwa","Take a Madu River boat safari","Ride the coastal train","Visit a tea estate inland"],
+"Kathmandu":["Visit Boudhanath Stupa","Explore Durbar Square","See Swayambhunath at sunset","Visit Pashupatinath Temple","Wander Thamel and Patan","Day trip to Bhaktapur","Drive to Nagarkot for Himalayan views","Plan a short trek or a mountain flight"],
+"Jaipur":["Tour Amber Fort","See the Hawa Mahal","Visit the City Palace and Jantar Mantar","Shop in Johari and Bapu Bazaar","Watch sunset from Nahargarh Fort","Eat dal baati churma","Stop at Jal Mahal","Day trip to Ranthambore for a tiger safari"],
+"Kerala":["Spend a night on a houseboat in the Alleppey backwaters","Walk through the Munnar tea plantations","Explore Fort Kochi and the Chinese fishing nets","See a Kathakali dance show","Take a spice garden tour in Thekkady","Relax on the cliffs of Varkala beach","Have an Ayurvedic massage","Eat a banana-leaf sadya"],
+"Tokyo":["Visit Senso-ji in Asakusa","See Shibuya Crossing and Shibuya Sky","Walk Meiji Shrine and Harajuku","Eat sushi at Tsukiji Outer Market","Explore Shinjuku's night lights","See the winter illuminations at Marunouchi","Visit teamLab","Day trip to Nikko or Hakone"],
+"Kyoto":["Walk through Fushimi Inari's torii gates","See Kinkaku-ji, the Golden Pavilion","Stroll the Arashiyama bamboo grove","Visit Kiyomizu-dera at dusk","Wander Gion's old streets","Have a kaiseki or tofu dinner","Browse Nishiki Market","Day trip to Nara's deer park"],
+"Seoul":["Tour Gyeongbokgung Palace","Wander Bukchon Hanok Village","Eat at Gwangjang Market","Relax in a jjimjilbang bathhouse","See Namsan Tower at night","Shop in Myeongdong","Walk Insadong's tea houses","Day trip to the DMZ"],
+"Singapore":["See the Supertree light show at Gardens by the Bay","Walk the Marina Bay waterfront","Eat at Maxwell or Lau Pa Sat hawker centre","Visit Chinatown and Little India","Spend a day on Sentosa","See animals on the Night Safari","Walk Orchard Road's Christmas lights","See the orchids at the Botanic Gardens"],
+"El Nido":["Island-hop on Tour A to the Big Lagoon","Try Tour C to Hidden Beach","Kayak in the Small Lagoon","Watch sunset at Las Cabanas Beach","Snorkel around Shimizu Island","Climb Taraw Cliff for views","Eat fresh seafood in town","Relax on Nacpan Beach"],
+"Maldives":["Snorkel the house reef","Take a sandbank picnic trip","Snorkel with manta rays on a guided trip","Visit a local island such as Maafushi","Join a dolphin-spotting cruise at sunrise","Take a sunset dhoni cruise","Spend a spa day","Have dinner on the beach"],
+"Muscat":["Tour the Sultan Qaboos Grand Mosque","Browse Mutrah Souq and the corniche","Visit the Royal Opera House","Swim and hike at Wadi Shab","See the Bimmah Sinkhole","See the Al Jalali and Al Mirani forts","Spot turtles at Ras al Jinz","Camp in the Wahiba Sands"],
+"Petra":["Walk the Siq to the Treasury","Climb to the Monastery","See the Royal Tombs","Join Petra by Night (check days)","Hike to the High Place of Sacrifice","Walk to Little Petra","Float in the Dead Sea","Camp in Wadi Rum"],
+"Lisbon":["Ride Tram 28 through Alfama","See Belém Tower and Jerónimos Monastery","Eat pastéis de nata at Pastéis de Belém","Hear fado in an Alfama tavern","Watch sunset from a miradouro viewpoint","Browse LX Factory and Time Out Market","Day trip to Sintra's palaces","Day trip to Cascais"],
+"Funchal":["Ride the cable car up to Monte","Take a wicker toboggan ride","Walk a levada trail","Step onto the Cabo Girão skywalk","Visit the Mercado dos Lavradores","Taste Madeira wine at a lodge","Watch the New Year's Eve fireworks over the bay","Join a whale and dolphin boat trip"],
+"Seville":["Tour the Alcázar palace","Climb the Giralda in the cathedral","See a flamenco show in Triana","Eat tapas in the Santa Cruz quarter","Walk Plaza de España and Maria Luisa Park","Visit the Metropol Parasol","See the Roman ruins at Itálica","Day trip to Córdoba's Mezquita"],
+"Tenerife":["Ride the cable car up Mount Teide","Hike or drive to Masca village","Relax at Playa de las Teresitas","Take a whale-watching boat from Los Cristianos","Walk La Laguna's old town","See the Los Gigantes cliffs","Visit Loro Parque","Stargaze near the Teide Observatory"],
+"Prague":["Walk Charles Bridge at dawn","Tour Prague Castle and St Vitus Cathedral","Visit the Old Town Square market and astronomical clock","Wander Josefov, the Jewish Quarter","Try trdelník and hot wine","Climb Petřín Hill","Catch a classical concert","Day trip to the Sedlec Ossuary at Kutná Hora"],
+"Budapest":["Soak in the Széchenyi Thermal Bath","See Buda Castle and Fisherman's Bastion","Walk past the Parliament and over the Chain Bridge","Eat at the Great Market Hall","Explore ruin bars in the Jewish Quarter","Take a Danube evening cruise","Climb Gellért Hill","Try chimney cake at the Christmas market"],
+"Krakow":["Walk the Main Market Square and Cloth Hall","Tour Wawel Castle","Wander Kazimierz","Visit Schindler's Factory museum","Eat pierogi at a milk bar","Browse the Christmas market","Day trip to the Wieliczka Salt Mine","Visit the Auschwitz-Birkenau Memorial (book ahead)"],
+"Rome":["See the Colosseum and Roman Forum","Visit St Peter's Basilica and the Vatican Museums","Toss a coin into the Trevi Fountain","Walk Piazza Navona and the Pantheon","Climb the Spanish Steps","Eat carbonara in Trastevere","Visit church nativity scenes","Day trip to Ostia Antica"],
+"Athens":["Walk up to the Acropolis and Parthenon","Visit the Acropolis Museum","Wander Plaka and Anafiotika","Climb Lycabettus Hill at sunset","See the Ancient Agora","Eat souvlaki and meze in Monastiraki","Day trip to the Temple of Poseidon at Sounion","Day trip to Delphi"],
+"Reykjavik":["Hunt the Northern Lights on an evening tour","Drive the Golden Circle","Soak in the Blue Lagoon","Visit Hallgrímskirkja","Join a guided ice cave tour near Vík","See Reynisfjara black sand beach","Try a hot dog at Bæjarins Beztu","Relax in a local geothermal pool"],
+"Tromsø":["Chase the aurora on an evening tour","Go dog sledding","Ride the Fjellheisen cable car","Visit the Arctic Cathedral","Meet reindeer and learn about Sami culture","Go whale watching in the fjords","Take a fjord cruise","Eat at Mathallen"],
+"Zermatt":["Ride the Gornergrat railway","Ski or snowboard below the Matterhorn","Take the Matterhorn Glacier Paradise cable car","Walk the car-free village","Eat cheese fondue","Go sledding or snowshoeing","Watch the Matterhorn at sunrise","Spend an afternoon at a spa"],
+"Paris":["See the Eiffel Tower and Trocadéro","Tour the Louvre","Wander Montmartre and Sacré-Cœur","See the Christmas windows at Galeries Lafayette","Walk along the Seine to Notre-Dame","Visit the Musée d'Orsay","Have croissants and a café crème","Day trip to Versailles"],
+"Istanbul":["Tour Hagia Sophia and the Blue Mosque","See Topkapı Palace","Explore the Grand Bazaar","Ride a Bosphorus ferry","Cross the Galata Bridge to Karaköy","Visit the Basilica Cistern","Relax in a Turkish hammam","Eat kebabs and baklava"],
+"Tbilisi":["Wander the Old Town and Narikala Fortress","Soak in the Abanotubani sulphur baths","Eat khinkali and khachapuri","Ride up to Mtatsminda Park","Taste wine at a qvevri cellar","Day trip to Mtskheta","Ski at Gudauri","Walk Rustaveli Avenue"],
+"Cappadocia":["Watch the hot-air balloons at sunrise","Walk the Göreme Open-Air Museum","Explore the Derinkuyu underground city","Hike Rose Valley at sunset","Visit Uçhisar Castle","Stay in a cave hotel","Taste Turkish wine in Ürgüp","Try pottery in Avanos"],
+"Marrakech":["Wander Jemaa el-Fnaa square","Get lost in the souks","Visit the Bahia Palace","See Jardin Majorelle","Relax in a hammam","Visit the Saadian Tombs","Eat tagine on a rooftop","Day trip to the Atlas Mountains or Ouzoud Falls"],
+"Luxor":["Explore Karnak Temple","See the Valley of the Kings","Visit Hatshepsut's Temple","See Luxor Temple at night","Take a felucca ride on the Nile","Fly in a hot-air balloon over the West Bank","See the Colossi of Memnon","Day trip to Dendera"],
+"Cape Town":["Ride the cable car up Table Mountain","See Cape Point and the penguins at Boulders Beach","Drive Chapman's Peak","Walk the V&A Waterfront","Visit Kirstenbosch Botanical Garden","Taste wine in Stellenbosch or Constantia","Visit Robben Island (book ahead)","Relax at Camps Bay"],
+"Zanzibar":["Walk Stone Town's narrow streets","Take a spice tour","Relax on Nungwi or Kendwa beach","Snorkel at Mnemba Atoll","Meet the tortoises on Prison Island","See red colobus monkeys in Jozani Forest","Take a sunset dhow cruise","Eat at Forodhani Gardens night market"],
+"Serengeti":["Join a dawn game drive","See the calving herds on the southern plains","Watch big cats near Seronera","Take a hot-air balloon flight","Visit Ngorongoro Crater","Meet Maasai at a village","Picnic at a hippo pool","Stargaze from camp"],
+"Mauritius":["See the Seven Coloured Earths and Chamarel Waterfall","Hike Le Morne Brabant with a guide","Snorkel at Blue Bay Marine Park","Relax on Flic en Flac beach","Explore Port Louis market and waterfront","Visit Pamplemousses Botanical Garden","Take a catamaran to Île aux Cerfs","Taste rum at a distillery"],
+"Mexico City":["Explore the Zócalo and Templo Mayor","Visit Frida Kahlo's Casa Azul","See the National Museum of Anthropology","Eat tacos al pastor","Float through Xochimilco on a trajinera","Wander Roma and Condesa","See Chapultepec Castle","Day trip to the Teotihuacan pyramids"],
+"Tulum":["Visit the Tulum Maya ruins on the cliff","Swim in a cenote such as Gran Cenote","Relax on Playa Paraíso","Visit the Coba ruins","Snorkel with turtles at Akumal","Eat tacos in Tulum town","Bike through the jungle zone","Day trip to the Sian Ka'an biosphere"],
+"Cartagena":["Walk the walled city","See Castillo San Felipe de Barajas","Wander Getsemaní's street art","Take a boat to the Rosario Islands","Watch sunset on the city walls","Eat ceviche and arepas","Tour the Palace of the Inquisition","Take a salsa lesson"],
+"Cusco":["Acclimatise with a gentle walk in San Blas","Tour Sacsayhuamán","Visit the Sacred Valley (Pisac and Ollantaytambo)","See Moray and the Maras salt mines","Take the train to Machu Picchu","Walk up Machu Picchu at sunrise","Visit the Qorikancha temple","Try quinoa soup and cuy"],
+"Osa Peninsula":["Hike Corcovado National Park with a guide","Spot scarlet macaws and monkeys","Snorkel at Caño Island","Go dolphin spotting from Drake Bay","Relax at Playa Carate","Join a night walk for frogs and sloths","Kayak the Sierpe mangroves","Surf at Pavones"],
+"Buenos Aires":["Watch tango in San Telmo","Visit Recoleta Cemetery","See the Casa Rosada on Plaza de Mayo","Eat steak at a parrilla","Browse San Telmo's Sunday market","Walk Palermo's parks","See colourful La Boca","Day trip to the Tigre delta or Colonia"],
+"Torres del Paine":["Hike to the Base of the Towers","See Grey Glacier by boat","Walk to Mirador Condor","Spot guanacos and condors","Take a boat across Lake Pehoé","Hike part of the W Trek","Relax in a lodge hot tub","Visit Puerto Natales"],
+"Rio de Janeiro":["See Christ the Redeemer","Ride the cable car up Sugarloaf","Relax on Ipanema and Copacabana","Walk Santa Teresa and the Selarón Steps","Watch the sunset at Arpoador","Hike the Dois Irmãos trail","Explore Tijuca Forest","Welcome the New Year on Copacabana"],
+"Banff":["Ski at Lake Louise or Sunshine Village","See frozen Lake Louise","Soak in the Banff Upper Hot Springs","Drive the Icefields Parkway","Ride the Banff Gondola","Skate on a frozen lake","Walk the icy catwalks of Johnston Canyon","Wander Banff town"],
+"New York":["See Times Square and the Rockefeller Center tree","Skate at Bryant Park or Central Park","Walk the Brooklyn Bridge","See the Statue of Liberty by ferry","Visit the Met","Watch a Broadway show","Walk the High Line","Watch the New Year's Eve ball drop"],
+"Miami":["Relax on South Beach","Stroll the Art Deco district on Ocean Drive","Visit the Wynwood Walls","Eat Cuban food in Little Havana","Take an airboat in the Everglades","Visit Vizcaya Museum","Take a boat tour of Biscayne Bay","Eat in the Design District"],
+"Sydney":["See the Opera House and Harbour Bridge","Walk the Bondi to Coogee coastal trail","Take the Manly ferry","Explore The Rocks","Swim at Bondi Beach","Visit the Royal Botanic Garden","Watch the New Year's Eve fireworks over the harbour","Day trip to the Blue Mountains"],
+"Queenstown":["Ride the Skyline Gondola","Walk up Ben Lomond or Queenstown Hill","Bungee jump at Kawarau Bridge","Cruise Milford Sound on a day trip","Take a jet boat on the Shotover River","Walk at Glenorchy and the Routeburn","Eat a Fergburger","Taste Central Otago pinot noir"],
+"Fiji":["Snorkel the reef","Take a day cruise to the Mamanuca Islands","Soak in the Sabeto mud pools and hot springs","Join a village visit and kava ceremony","Walk the Garden of the Sleeping Giant","Dive with sharks at Beqa Lagoon","Try a lovo feast","Take a sunset sail"],
+"Sapporo":["See the Odori Park winter illuminations","Eat miso ramen in Ramen Alley","Visit the Sapporo Beer Museum","Day trip to Otaru's canal","Ski at Sapporo Teine","Soak at Jozankei Onsen","Eat fresh crab at Nijo Market","Ride the Moiwa ropeway for night views"]
+};
+const FILL={
+ sun:["Slow day: beach or pool, nothing planned","Slow day: market stroll and a long lunch","Slow day: swim or snorkel and an early dinner"],
+ city:["Slow day: wander a new neighbourhood and find a local lunch","Slow day: a museum or gallery you spotted earlier","Slow day: cafe, park and a long dinner"],
+ snow:["Slow day: spa or sauna and a short walk","Slow day: another go on your favourite run or trail","Slow day: cosy lunch and a scenic drive"],
+ wild:["Slow day: an easy walk near your base","Slow day: rest, repack and an early night","Slow day: photograph the landscape and relax"]
+};
+const D=RAW.map(([n,c,t,tl,th,aqi,pl,ph,pk,why,x,est])=>({n,c,t,tl,th,aqi,pl,ph,why,est,pack:PK[pk].concat(x),acts:ACT[n],pk}));
+function plan(d,N){
+  const pool=d.acts;
+  if(N<=1)return[{title:"One day in "+d.n,items:pool.slice(0,3)}];
+  const cap=Array.from({length:N},(_,i)=>i===0||i===N-1?1:2),C=cap.reduce((a,b)=>a+b,0),P=Math.min(pool.length,C);
+  let acc=0,given=0,f=0;const out=[];
+  for(let i=0;i<N;i++){
+    acc+=cap[i];const to=Math.round(P*acc/C);let items=pool.slice(given,to);given=to;
+    const first=i===0,last=i===N-1;
+    if(first)items=["Arrive, check in and take a short walk nearby"].concat(items);
+    else if(last)items=items.concat(["Check out and head to the airport"]);
+    else if(!items.length)items=[FILL[d.t][f++%3]];
+    out.push({title:first?"Day 1: Arrive and settle in":last?"Day "+N+": Last day and departure":"Day "+(i+1),items});
+  }
+  return out;
+}
 /*ENDDATA*/
 
+function rng(str){let a=0;for(let i=0;i<str.length;i++)a=Math.imul(a^str.charCodeAt(i),2654435761)+i|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const slug=n=>n.toLowerCase().replace(/ø/g,"o").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function art(d,uid,lite){
+  const r=rng(d.n),W=800,H=240,TN=["#ff3fa4","#8b3dff","#19e6d2"],t1=TN[Math.floor(r()*3)],t2=TN[(TN.indexOf(t1)+1+Math.floor(r()*2))%3];
+  const R=(a,b)=>a+r()*(b-a),id=k=>uid+k;
+  let defs="",b="";
+  const grad=(k,stops)=>{defs+=`<linearGradient id="${id(k)}" x1="0" y1="0" x2="0" y2="1">${stops.map(s=>`<stop offset="${s[0]}" stop-color="${s[1]}"/>`).join("")}</linearGradient>`;return `url(#${id(k)})`};
+  const sky=stops=>`<rect width="${W}" height="${H}" fill="${grad("s",stops)}"/>`;
+  const stars=n=>{let o="";for(let i=0;i<n;i++)o+=`<circle cx="${R(0,W).toFixed(0)}" cy="${R(0,H*.55).toFixed(0)}" r="${R(.6,1.8).toFixed(1)}" fill="#fff" opacity="${R(.4,.9).toFixed(2)}"/>`;return o};
+  const sunAt=(x,y,rad,col)=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(rad*2).toFixed(0)}" fill="${col}" opacity=".22"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(rad*1.35).toFixed(0)}" fill="${col}" opacity=".3"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(0)}" fill="${col}"/>`;
+  const ridge=(base,amp,fill,step)=>{let p=`0,${H}`;for(let x=0;x<=W+step;x+=step)p+=` ${x},${(base-R(0,amp)).toFixed(0)}`;return `<polygon points="${p} ${W},${H}" fill="${fill}"/>`};
+  const pines=(y0,n,col)=>{let o="";for(let i=0;i<n;i++){const x=R(0,W),h=R(18,38);o+=`<polygon points="${x.toFixed(0)},${(y0-h).toFixed(0)} ${(x-h*.32).toFixed(0)},${y0} ${(x+h*.32).toFixed(0)},${y0}" fill="${col}"/>`}return o};
+  const palm=(x,y,s,col)=>{x=Math.round(x);let o=`<path d="M${x},${y} q${(12*s).toFixed(0)},${(-40*s).toFixed(0)} ${(4*s).toFixed(0)},${(-85*s).toFixed(0)}" stroke="${col}" stroke-width="${(4*s).toFixed(1)}" fill="none" stroke-linecap="round"/>`;const tx=x+4*s,ty=y-85*s;for(const a of [-160,-125,-90,-55,-20]){const q=a*Math.PI/180;o+=`<path d="M${tx.toFixed(0)},${ty.toFixed(0)} q${(Math.cos(q)*34*s).toFixed(1)},${(Math.sin(q)*34*s-14*s).toFixed(1)} ${(Math.cos(q)*62*s).toFixed(1)},${(Math.sin(q)*62*s+16*s).toFixed(1)}" stroke="${col}" stroke-width="${(3.4*s).toFixed(1)}" fill="none" stroke-linecap="round"/>`}return o};
+  const waves=(y0,col)=>{let o="";for(let i=0;i<6;i++){const y=y0+i*(H-y0)/6+6;o+=`<path d="M0,${y.toFixed(0)} q50,-7 100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0" stroke="${col}" stroke-width="1.4" fill="none" opacity="${(.32-i*.04).toFixed(2)}"/>`}return o};
+  const skyline=(base,col,lit)=>{let o="",x=-10;while(x<W){const w=R(34,74),h=R(50,150);o+=`<rect x="${x.toFixed(0)}" y="${(base-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${col}"/>`;if(!lite){for(let wy=base-h+10;wy<base-8;wy+=14)for(let wx=x+7;wx<x+w-9;wx+=12)if(r()>.62)o+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="4" height="6" fill="${lit}" opacity=".85"/>`}x+=w+R(2,10)}return o};
+  const kind=d.t==="snow"?"snow":d.t==="sun"?(d.pk==="mild"?"boats":"sea"):d.t==="city"?(d.pk==="desert"?"dcity":"city"):d.pk==="desert"?"dunes":d.pk==="safari"?"savanna":d.pk==="tropic"?"jungle":d.pk==="cold"?"rocks":"mountains";
+  if(kind==="snow"){
+    b+=sky([[0,"#05031a"],[.6,"#14165a"],[1,"#0f5e6e"]])+stars(lite?18:60);
+    defs+=`<filter id="${id("f")}"><feGaussianBlur stdDeviation="14"/></filter>`;
+    for(const [c,y] of [[t1,70],[t2,100],["#19e6d2",50]])b+=`<path d="M-20,${y} C200,${y-70} 360,${y+60} 540,${y-30} S760,${y+40} 840,${y-20} L840,${y+50} C640,${y+90} 400,${y+10} 240,${y+60} S0,${y+30} -20,${y+50}Z" fill="${c}" opacity=".38" filter="url(#${id("f")})"/>`;
+    b+=ridge(H-60,110,grad("m",[[0,"#f2f8ff"],[.3,"#7f8fd0"],[1,"#1b1d52"]]),70)+pines(H-6,lite?8:20,"#070520")+`<rect y="${H-8}" width="${W}" height="8" fill="#070520"/>`;
+  }else if(kind==="sea"||kind==="boats"){
+    const hy=H*.58;
+    b+=sky([[0,"#2b0f66"],[.55,t1==="#19e6d2"?"#d8348f":t1],[1,"#ffb36b"]])+sunAt(R(220,580),hy-8,R(34,48),"#ffe9a8");
+    b+=`<rect y="${hy.toFixed(0)}" width="${W}" height="${(H-hy).toFixed(0)}" fill="${grad("w",[[0,"#ff9e7a"],[.25,"#1fb3b8"],[1,"#07475e"]])}"/>`+waves(hy,"#ffffff");
+    if(kind==="sea")b+=palm(R(40,130),H+4,1.1,"#08051c")+palm(R(660,770),H+4,1.3,"#08051c");
+    else{const x=R(200,560),y=hy+26;b+=`<polygon points="${x.toFixed(0)},${y.toFixed(0)} ${x.toFixed(0)},${(y-62).toFixed(0)} ${(x+36).toFixed(0)},${y.toFixed(0)}" fill="#fff" opacity=".92"/><path d="M${(x-12).toFixed(0)},${y.toFixed(0)} q${(24).toFixed(0)},14 58,0Z" fill="#08051c"/>`}
+  }else if(kind==="city"||kind==="dcity"){
+    b+=sky(kind==="city"?[[0,"#0b0530"],[.6,"#5b2a9c"],[1,t1==="#19e6d2"?"#ff5fa8":t1]]:[[0,"#2a0f5e"],[.6,"#d8348f"],[1,"#ffb36b"]])+stars(lite?10:30);
+    b+=sunAt(R(120,680),R(60,90),kind==="city"?18:30,kind==="city"?"#f4f0ff":"#ffe9a8");
+    b+=skyline(H-8,"#0a0620","#ffd27a");
+    if(kind==="dcity")b+=`<polygon points="${W*.62},${H-8} ${W*.62+14},${H-8} ${W*.62+7},28" fill="#0a0620"/>`;
+    b+=`<rect y="${H-8}" width="${W}" height="8" fill="#07031a"/>`;
+  }else if(kind==="dunes"){
+    b+=sky([[0,"#2a0f5e"],[.5,"#d8348f"],[1,"#ffc27a"]])+sunAt(R(200,600),R(90,120),44,"#ffe9a8");
+    for(const [y,c] of [[150,"#7a2f6b"],[180,"#4a1f5e"],[210,"#1d0b3a"]]){let p=`0,${H}`;const ph=R(0,2);for(let x=0;x<=W;x+=40)p+=` ${x},${(y+Math.sin(x/90+ph)*16).toFixed(0)}`;b+=`<polygon points="${p} ${W},${H}" fill="${c}"/>`}
+  }else if(kind==="savanna"){
+    b+=sky([[0,"#3a0f6e"],[.55,"#ff5fa8"],[1,"#ffb347"]])+sunAt(R(260,540),150,50,"#ffe9a8");
+    b+=`<rect y="170" width="${W}" height="70" fill="#1a0b2e"/>`;
+    for(const x0 of [R(80,200),R(520,700)]){const x=Math.round(x0);b+=`<path d="M${x},176 L${x+3},140 M${x+3},140 l-28,-14 M${x+3},140 l30,-12" stroke="#0a0518" stroke-width="5" fill="none"/><ellipse cx="${x+3}" cy="128" rx="62" ry="13" fill="#0a0518"/>`}
+  }else if(kind==="jungle"){
+    b+=sky([[0,"#0c1c4a"],[.6,"#0f8a86"],[1,"#ff8fb0"]])+sunAt(R(250,550),110,30,"#ffe9a8");
+    b+=`<rect y="190" width="${W}" height="50" fill="#04161c"/>`;
+    for(let i=0;i<(lite?4:7);i++)b+=palm(R(20,780),H+2,R(.9,1.5),i%2?"#05241f":"#031014");
+  }else if(kind==="rocks"){
+    b+=sky([[0,"#3a1a7a"],[.6,"#ff6aa8"],[1,"#ffd29a"]])+stars(lite?6:14);
+    for(let i=0;i<3;i++){const x=R(100,700),y=R(30,100),c=[t1,t2,"#ffe9a8"][i];b+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="16" ry="20" fill="${c}"/><rect x="${(x-5).toFixed(0)}" y="${(y+22).toFixed(0)}" width="10" height="7" fill="#1a0b2e"/>`}
+    b+=`<rect y="190" width="${W}" height="50" fill="#1a0b2e"/>`;
+    for(let i=0;i<7;i++){const x=R(30,770),h=R(50,110),w=h*.35;b+=`<path d="M${(x-w).toFixed(0)},200 Q${(x-w*.3).toFixed(0)},${(200-h*.7).toFixed(0)} ${x.toFixed(0)},${(200-h).toFixed(0)} Q${(x+w*.3).toFixed(0)},${(200-h*.7).toFixed(0)} ${(x+w).toFixed(0)},200Z" fill="${i%2?"#4a1f5e":"#2d1250"}"/>`}
+  }else{
+    b+=sky([[0,"#1a1060"],[.55,t1==="#19e6d2"?"#8b3dff":t1],[1,"#ffc4a0"]])+stars(lite?8:20)+sunAt(R(150,650),R(100,130),26,"#fff3c4");
+    b+=ridge(150,80,"#3d2a86",60)+ridge(185,70,"#25165e",50)+ridge(215,50,"#120a38",45);
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${b}</svg>`;
+}
+function setPic(d){
+  const box=$("pic");box.innerHTML=art(d,"s");
+  const im=new Image();im.alt="";im.className="photo";
+  im.onload=()=>{if(cur===d)box.appendChild(im)};
+  im.src="photos/"+slug(d.n)+".jpg";
+}
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $=id=>document.getElementById(id);
-let filter="all",unit="C",budget=200,q="",sort="best",cur=null,auto=true;
+let filter="all",unit="C",budget=200,days=5,tab="plan",hold=false,q="",sort="best",cur=null,auto=true;
 const T=v=>unit==="C"?Math.round(v):Math.round(v*9/5+32);
 const aqiInfo=a=>a<=50?["Good","var(--good)"]:a<=100?["Moderate","var(--mod)"]:["Unhealthy for some","var(--bad)"];
 const money=d=>d.pl===d.ph?`$${d.pl}`:`$${d.pl}–${d.ph}`;
@@ -320,17 +498,25 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mx=e.cl
 cv.addEventListener("pointerleave",()=>pointerIn=false);
 
 /* ---------- panel, list, selection ---------- */
+function infoHTML(d){
+  const [lab,col]=aqiInfo(d.aqi);
+  return `<div class="info"><div><p class="why" style="margin-top:0">${d.why}</p><p class="lbl" style="margin:.8rem 0 0">Typical price</p><p class="price">${money(d)}<small> USD per person per day${d.est?" (est.)":""}</small></p></div>
+   <div><div class="row"><span class="lbl">Air quality (AQI)</span><span class="aqi" style="--c:${col}"><i class="dot"></i>${d.aqi} ${lab}</span></div>
+   <div class="meter" style="--c:${col};--w:${Math.min(100,d.aqi/170*100)}%"><i></i></div>
+   <span class="lbl">Pack this</span><ul class="pack">${d.pack.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`;
+}
+function planHTML(d){
+  const p=plan(d,days),lo=d.pl*days,hi=d.ph*days,n=v=>v.toLocaleString("en-US");
+  return `<p class="cost">About <b>$${n(lo)}${lo===hi?"":"–"+n(hi)}</b> per person for ${days} ${days===1?"day":"days"}${d.est?" (est.)":""}, excluding flights.</p>
+   <ol class="days">${p.map(x=>`<li class="day"><h3>${x.title}</h3><ul>${x.items.map(t=>`<li>${t}</li>`).join("")}</ul></li>`).join("")}</ol>`;
+}
 function renderPanel(){
-  if(!cur)return;const d=cur,[lab,col]=aqiInfo(d.aqi),f=fitOf(d);
+  if(!cur)return;const d=cur,f=fitOf(d);
   $("panel").innerHTML=`
-   <div><h2>${d.n}</h2><p class="where">${d.c}${f?` <span class="badge ${f}">${BADGE[f]}</span>`:""}</p><p class="temp">${T(d.tl)}° to ${T(d.th)}°</p><p class="lbl">Typical December low to high</p><p class="why">${d.why}</p></div>
-   <div>
-     <div class="row"><span class="lbl">Air quality (AQI)</span><span class="aqi" style="--c:${col}"><i class="dot"></i>${d.aqi} ${lab}</span></div>
-     <div class="meter" style="--c:${col};--w:${Math.min(100,d.aqi/170*100)}%"><i></i></div>
-     <span class="lbl">Pack this</span>
-     <ul class="pack">${d.pack.map(x=>`<li>${x}</li>`).join("")}</ul>
-     <div class="foot row"><span class="lbl">Per person, per day${d.est?" (est.)":""}</span><span class="price">${money(d)}<small> USD</small></span></div>
-   </div>`;
+   <div class="phead"><div><h2>${d.n}</h2><p class="where">${d.c}${f?` <span class="badge ${f}">${BADGE[f]}</span>`:""}</p></div>
+     <div class="ptemp"><p class="temp">${T(d.tl)}° to ${T(d.th)}°</p><p class="lbl">Typical December low to high</p></div></div>
+   <div class="tabs" role="group" aria-label="Details"><button class="chip" data-tab="plan" aria-pressed="${tab==="plan"}">${days}-day plan</button><button class="chip" data-tab="info" aria-pressed="${tab==="info"}">Overview</button></div>
+   <div class="pbody">${tab==="plan"?planHTML(d):infoHTML(d)}</div>`;
 }
 function renderList(){
   const l=results(),box=$("list");
@@ -339,16 +525,16 @@ function renderList(){
   else if(!l.length)s=`Nothing matches $${budget} a day in December. Try a higher budget or clear the search.`;
   else{const fit=l.filter(d=>d.ph<=budget).length;s=`${l.length} places work at $${budget} a day: ${fit} comfortably, ${l.length-fit} on a tight budget.`}
   $("summary").textContent=s;
-  box.innerHTML=l.length?l.map(d=>{
+  box.innerHTML=l.length?l.map((d,i)=>{
     const [lab,col]=aqiInfo(d.aqi),f=fitOf(d);
     return `<button class="item" data-n="${d.n}" aria-pressed="${!!cur&&cur.n===d.n}">
-      <span><b>${d.n}</b><small>${d.c}</small></span><span class="px">${money(d)}</span>
+      <span class="thumb">${art(d,"t"+i,true)}</span><span><b>${d.n}</b><small>${d.c}</small></span><span class="px">${money(d)}</span>
       <span class="sub"><span>${T(d.tl)}° to ${T(d.th)}°</span><span class="aqi" style="--c:${col}"><i class="dot"></i>AQI ${d.aqi}</span>${f&&f!=="over"?`<span class="badge ${f}">${BADGE[f]}</span>`:""}</span>
     </button>`}).join(""):`<p class="empty">No places to show.</p>`;
 }
 function reveal(el){const l=$("list");l.scrollTop=el.offsetTop-l.clientHeight/2+el.offsetHeight/2}
 function select(d,o={}){
-  cur=d;form(d);renderPanel();
+  cur=d;form(d);renderPanel();setPic(d);
   document.querySelectorAll(".item").forEach(b=>{const on=b.dataset.n===d.n;b.setAttribute("aria-pressed",on);if(on&&o.reveal)reveal(b)});
   $("status").textContent="Agent built "+d.n+", "+d.c;
   cv.setAttribute("aria-label","Particles forming the name "+d.n);
@@ -364,19 +550,26 @@ function refresh(){
 $("budget").addEventListener("input",e=>{const v=e.target.value.trim();budget=v===""?null:Math.max(0,parseFloat(v));if(Number.isNaN(budget))budget=null;refresh()});
 document.querySelectorAll("#quick .chip").forEach(b=>b.onclick=()=>{$("budget").value=b.dataset.b;budget=+b.dataset.b;refresh()});
 $("q").addEventListener("input",e=>{q=e.target.value;refresh()});
+function setDays(v){days=Math.min(14,Math.max(1,Math.round(v)));tab="plan";document.querySelectorAll("#dchips .chip").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.d===days)));renderPanel()}
+$("days").addEventListener("input",e=>{const v=parseFloat(e.target.value);if(!Number.isNaN(v))setDays(v)});
+$("days").addEventListener("change",e=>{const v=parseFloat(e.target.value);setDays(Number.isNaN(v)?days:v);e.target.value=days});
+document.querySelectorAll("#dchips .chip").forEach(b=>b.onclick=()=>{$("days").value=b.dataset.d;setDays(+b.dataset.d)});
+$("panel").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;renderPanel();$("panel").querySelector('[aria-pressed="true"]').focus()});
+$("panel").addEventListener("pointerenter",()=>hold=true);$("panel").addEventListener("pointerleave",()=>hold=false);
+$("panel").addEventListener("focusin",()=>hold=true);$("panel").addEventListener("focusout",()=>hold=false);
 $("sort").addEventListener("change",e=>{sort=e.target.value;refresh()});
 document.querySelectorAll(".filters .chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll(".filters .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));refresh()});
 document.querySelectorAll(".unit button").forEach(b=>b.onclick=()=>{unit=b.dataset.u;document.querySelectorAll(".unit button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList();renderPanel()});
 $("list").addEventListener("click",e=>{const b=e.target.closest(".item");if(b)select(D.find(x=>x.n===b.dataset.n),{scroll:true})});
 $("surprise").onclick=()=>{const l=results().filter(x=>x!==cur);if(l.length)select(l[Math.floor(Math.random()*l.length)],{reveal:true,scroll:true})};
 addEventListener("pointerdown",()=>auto=false);addEventListener("keydown",()=>auto=false);
-function tick(){if(!auto||document.hidden)return;const l=results();if(!l.length)return;select(l[(l.indexOf(cur)+1)%l.length],{reveal:true})}
+function tick(){if(!auto||hold||document.hidden)return;const l=results();if(!l.length)return;select(l[(l.indexOf(cur)+1)%l.length],{reveal:true})}
 
 function start(){
   setup();
   new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.floor(r.width)!==W||Math.floor(r.height)!==H)setup()}).observe(cv);
   refresh();
-  if(!RM){requestAnimationFrame(frame);setInterval(tick,5500)}
+  if(!RM){requestAnimationFrame(frame);setInterval(tick,7000)}
 }
 (document.fonts&&document.fonts.load?document.fonts.load('800 60px "Bricolage Grotesque"').catch(()=>{}):Promise.resolve()).then(start);
 </script>
