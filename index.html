@@ -56,7 +56,8 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
 .item[aria-pressed="true"]{border-color:var(--teal);background:linear-gradient(90deg,rgba(139,61,255,.4),rgba(255,63,164,.28))}
 .item b{font-family:var(--display);font-size:1.05rem}
 .item small{color:var(--muted);margin-left:.4rem}
-.thumb{grid-row:1/3;width:52px;height:52px;border-radius:12px;overflow:hidden;align-self:center}
+.thumb{position:relative;grid-row:1/3;width:52px;height:52px;border-radius:12px;overflow:hidden;align-self:center}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .thumb svg{display:block;width:100%;height:100%}
 .px{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .sub{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:.2rem .9rem;align-items:center;font-size:.82rem;color:var(--muted)}
@@ -70,6 +71,10 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
 .pic svg,.pic .photo{display:block;width:100%;height:100%;object-fit:cover}
 .pic .photo{position:absolute;inset:0}
 .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,4,15,.3),rgba(7,4,15,.62))}
+.pic.has-photo::after{background:linear-gradient(rgba(7,4,15,.42),rgba(7,4,15,.74))}
+.credit{position:absolute;right:.7rem;top:.55rem;z-index:2;font-size:.72rem;line-height:1.4}
+.credit:not(:empty){background:rgba(7,4,15,.6);padding:.05rem .6rem;border-radius:99px}
+.credit a{color:var(--teal)}
 #parts{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .status{position:absolute;left:0;right:0;bottom:.45rem;text-align:center;font-size:.82rem;color:var(--fg);text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .panel{margin-top:.8rem}
@@ -165,6 +170,7 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
   <section class="right" aria-label="Selected destination">
     <div class="stage" id="stage">
       <div class="pic" id="pic" aria-hidden="true"></div>
+      <div class="credit" id="credit"></div>
       <canvas id="parts" role="img" aria-label="Particles forming the name of the selected destination"></canvas>
       <div class="status" id="status" aria-live="polite"></div>
     </div>
@@ -178,7 +184,7 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
   </section>
 </div>
 
-<p class="wrap fine">Prices are per person per day in USD for lodging, food and local transport, excluding flights, shown from budget travel up to mid-range. "Fits" means the mid-range price is within your budget; "Tight budget" means only the budget end is. Lapland, Edinburgh, St Lucia, the Mekong Delta and Costa Rica's Osa Peninsula use figures from <a href="https://roughguides.com/articles/best-places-to-travel-in-december">Rough Guides</a>, and part of Vienna's and Goa's come from <a href="https://www.hostelworld.com/blog/best-places-to-travel/december/">Hostelworld</a>. The other places are my estimates, based on the daily-cost ranges in <a href="https://withautopilot.com/blog/daily-travel-budget-by-country">Autopilot's</a> and <a href="https://www.tripbase.com/articles/cheapest-countries-to-travel/">Tripbase's</a> country guides, which differ by a few dollars, plus general December climate. Pictures are illustrations drawn by the page, not photographs. Each day plan lists well-known sights in rough order of priority, with slow days added on longer trips. Opening hours and winter closures vary, so check before you go and book popular things ahead (Hogmanay, Robben Island, the Machu Picchu train). Temperatures are typical lows and highs, not forecasts. Air quality is a typical December level on the US AQI scale, not a live reading: Kathmandu, Hanoi and Jaipur are often smoggy in winter, so check a live map such as <a href="https://www.iqair.com/">IQAir</a> before you fly.</p>
+<p class="wrap fine">Prices are per person per day in USD for lodging, food and local transport, excluding flights, shown from budget travel up to mid-range. "Fits" means the mid-range price is within your budget; "Tight budget" means only the budget end is. Lapland, Edinburgh, St Lucia, the Mekong Delta and Costa Rica's Osa Peninsula use figures from <a href="https://roughguides.com/articles/best-places-to-travel-in-december">Rough Guides</a>, and part of Vienna's and Goa's come from <a href="https://www.hostelworld.com/blog/best-places-to-travel/december/">Hostelworld</a>. The other places are my estimates, based on the daily-cost ranges in <a href="https://withautopilot.com/blog/daily-travel-budget-by-country">Autopilot's</a> and <a href="https://www.tripbase.com/articles/cheapest-countries-to-travel/">Tripbase's</a> country guides, which differ by a few dollars, plus general December climate. Pictures are each place's lead photo from Wikipedia, credited on the picture and loaded when the page opens. If a photo cannot be loaded, the page shows an illustration it draws itself. Each day plan lists well-known sights in rough order of priority, with slow days added on longer trips. Opening hours and winter closures vary, so check before you go and book popular things ahead (Hogmanay, Robben Island, the Machu Picchu train). Temperatures are typical lows and highs, not forecasts. Air quality is a typical December level on the US AQI scale, not a live reading: Kathmandu, Hanoi and Jaipur are often smoggy in winter, so check a live map such as <a href="https://www.iqair.com/">IQAir</a> before you fly.</p>
 
 <script>
 /*DATA*/
@@ -406,11 +412,53 @@ function art(d,uid,lite){
   }
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${b}</svg>`;
 }
+const WIKI={
+"Lapland":["Finnish Lapland","Rovaniemi"],"Vienna":["Schönbrunn Palace","Vienna"],"Edinburgh":["Edinburgh Castle","Edinburgh"],"Niseko":["Niseko, Hokkaido","Mount Yōtei"],
+"Mekong Delta":["Mekong Delta","Can Tho"],"Goa":["Goa","Basilica of Bom Jesus"],"Dubai":["Burj Khalifa","Dubai"],"St Lucia":["Pitons","Saint Lucia"],
+"Bangkok":["Wat Arun","Bangkok"],"Phuket":["Phuket Province","Kata Beach"],"Chiang Mai":["Wat Phra That Doi Suthep","Chiang Mai"],"Hanoi":["Hoan Kiem Lake","Hanoi"],
+"Hoi An":["Hội An"],"Siem Reap":["Angkor Wat","Siem Reap"],"Bali":["Bali","Tanah Lot"],"Galle":["Galle Fort","Galle"],
+"Kathmandu":["Boudhanath","Kathmandu"],"Jaipur":["Hawa Mahal","Amber Fort"],"Kerala":["Kerala backwaters","Alappuzha"],"Tokyo":["Sensō-ji","Tokyo"],
+"Kyoto":["Fushimi Inari-taisha","Kyoto"],"Seoul":["Gyeongbokgung","Seoul"],"Singapore":["Gardens by the Bay","Singapore"],"El Nido":["El Nido, Palawan","Palawan"],
+"Maldives":["Maldives","Malé"],"Muscat":["Sultan Qaboos Grand Mosque","Muscat"],"Petra":["Petra","Al-Khazneh"],"Lisbon":["Belém Tower","Lisbon"],
+"Funchal":["Funchal","Madeira"],"Seville":["Plaza de España, Seville","Seville"],"Tenerife":["Teide","Tenerife"],"Prague":["Charles Bridge","Prague"],
+"Budapest":["Hungarian Parliament Building","Budapest"],"Krakow":["Main Square, Kraków","Kraków"],"Rome":["Colosseum","Rome"],"Athens":["Parthenon","Athens"],
+"Reykjavik":["Hallgrímskirkja","Reykjavík"],"Tromsø":["Tromsø","Arctic Cathedral"],"Zermatt":["Matterhorn","Zermatt"],"Paris":["Eiffel Tower","Paris"],
+"Istanbul":["Hagia Sophia","Istanbul"],"Tbilisi":["Tbilisi","Narikala"],"Cappadocia":["Cappadocia","Göreme"],"Marrakech":["Jemaa el-Fnaa","Marrakesh"],
+"Luxor":["Karnak","Luxor"],"Cape Town":["Table Mountain","Cape Town"],"Zanzibar":["Stone Town","Zanzibar"],"Serengeti":["Serengeti National Park","Serengeti"],
+"Mauritius":["Le Morne Brabant","Mauritius"],"Mexico City":["Palacio de Bellas Artes","Mexico City"],"Tulum":["Tulum","Tulum, Quintana Roo"],"Cartagena":["Cartagena, Colombia","Walled City of Cartagena"],
+"Cusco":["Machu Picchu","Cusco"],"Osa Peninsula":["Osa Peninsula","Corcovado National Park"],"Buenos Aires":["Buenos Aires","La Boca, Buenos Aires"],"Torres del Paine":["Torres del Paine National Park","Cordillera del Paine"],
+"Rio de Janeiro":["Christ the Redeemer (statue)","Rio de Janeiro"],"Banff":["Banff National Park","Lake Louise (Alberta)"],"New York":["Statue of Liberty","New York City"],"Miami":["South Beach","Miami"],
+"Sydney":["Sydney Opera House","Sydney"],"Queenstown":["Queenstown, New Zealand","Lake Wakatipu"],"Fiji":["Mamanuca Islands","Fiji"],"Sapporo":["Sapporo","Odori Park"]
+};
+const PHOTO={};
+const BADFILE=/flag|coat_of_arms|map|locator|location|logo|seal|emblem|diagram|\.svg$|\.tiff?$/i;
+async function loadPhotos(){
+  const titles=[...new Set(Object.values(WIKI).flat())],chunks=[];
+  for(let i=0;i<titles.length;i+=50)chunks.push(titles.slice(i,i+50));
+  const found={};
+  await Promise.all(chunks.map(async chunk=>{
+    try{
+      const url="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=800&redirects=1&origin=*&titles="+encodeURIComponent(chunk.join("|"));
+      const res=await fetch(url);if(!res.ok)return;
+      const q=(await res.json()).query||{},norm={},red={},pages={};
+      (q.normalized||[]).forEach(x=>norm[x.from]=x.to);(q.redirects||[]).forEach(x=>red[x.from]=x.to);(q.pages||[]).forEach(p=>pages[p.title]=p);
+      for(const t of chunk){let k=norm[t]||t;k=red[k]||k;const p=pages[k];
+        if(p&&p.thumbnail&&p.pageimage)found[t]={src:p.thumbnail.source,file:p.pageimage};}
+    }catch(e){}
+  }));
+  for(const d of D)for(const t of WIKI[d.n]||[]){const f=found[t];if(f&&!BADFILE.test(f.file)){PHOTO[d.n]=f;break}}
+  if(Object.keys(PHOTO).length){const l=$("list"),st=l.scrollTop;renderList();l.scrollTop=st;if(cur)setPic(cur)}
+}
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const thumbImg=d=>PHOTO[d.n]?`<img src="${esc(PHOTO[d.n].src)}" alt="" loading="lazy" decoding="async">`:"";
 function setPic(d){
-  const box=$("pic");box.innerHTML=art(d,"s");
-  const im=new Image();im.alt="";im.className="photo";
-  im.onload=()=>{if(cur===d)box.appendChild(im)};
-  im.src="photos/"+slug(d.n)+".jpg";
+  const box=$("pic"),cr=$("credit");box.innerHTML=art(d,"s");box.classList.remove("has-photo");cr.innerHTML="";
+  const put=(src,credit,next)=>{const im=new Image();im.alt="";im.className="photo";
+    im.onload=()=>{if(cur===d){box.appendChild(im);box.classList.add("has-photo");cr.innerHTML=credit}};
+    im.onerror=()=>{if(next&&cur===d)next()};im.src=src};
+  const w=PHOTO[d.n];
+  const wiki=()=>{if(w)put(w.src,`Photo: <a href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(w.file)}" target="_blank" rel="noopener">Wikipedia</a>`)};
+  put("photos/"+slug(d.n)+".jpg","",wiki);
 }
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const $=id=>document.getElementById(id);
@@ -528,7 +576,7 @@ function renderList(){
   box.innerHTML=l.length?l.map((d,i)=>{
     const [lab,col]=aqiInfo(d.aqi),f=fitOf(d);
     return `<button class="item" data-n="${d.n}" aria-pressed="${!!cur&&cur.n===d.n}">
-      <span class="thumb">${art(d,"t"+i,true)}</span><span><b>${d.n}</b><small>${d.c}</small></span><span class="px">${money(d)}</span>
+      <span class="thumb">${art(d,"t"+i,true)}${thumbImg(d)}</span><span><b>${d.n}</b><small>${d.c}</small></span><span class="px">${money(d)}</span>
       <span class="sub"><span>${T(d.tl)}° to ${T(d.th)}°</span><span class="aqi" style="--c:${col}"><i class="dot"></i>AQI ${d.aqi}</span>${f&&f!=="over"?`<span class="badge ${f}">${BADGE[f]}</span>`:""}</span>
     </button>`}).join(""):`<p class="empty">No places to show.</p>`;
 }
@@ -561,6 +609,7 @@ $("sort").addEventListener("change",e=>{sort=e.target.value;refresh()});
 document.querySelectorAll(".filters .chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll(".filters .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));refresh()});
 document.querySelectorAll(".unit button").forEach(b=>b.onclick=()=>{unit=b.dataset.u;document.querySelectorAll(".unit button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList();renderPanel()});
 $("list").addEventListener("click",e=>{const b=e.target.closest(".item");if(b)select(D.find(x=>x.n===b.dataset.n),{scroll:true})});
+$("list").addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
 $("surprise").onclick=()=>{const l=results().filter(x=>x!==cur);if(l.length)select(l[Math.floor(Math.random()*l.length)],{reveal:true,scroll:true})};
 addEventListener("pointerdown",()=>auto=false);addEventListener("keydown",()=>auto=false);
 function tick(){if(!auto||hold||document.hidden)return;const l=results();if(!l.length)return;select(l[(l.indexOf(cur)+1)%l.length],{reveal:true})}
@@ -569,6 +618,7 @@ function start(){
   setup();
   new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.floor(r.width)!==W||Math.floor(r.height)!==H)setup()}).observe(cv);
   refresh();
+  loadPhotos();
   if(!RM){requestAnimationFrame(frame);setInterval(tick,7000)}
 }
 (document.fonts&&document.fonts.load?document.fonts.load('800 60px "Bricolage Grotesque"').catch(()=>{}):Promise.resolve()).then(start);

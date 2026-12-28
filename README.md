@@ -4,7 +4,7 @@ A December travel planner. Enter a daily budget in dollars and a trip length in 
 
 For each destination the page shows:
 
-- a picture of the place (see "Pictures" below)
+- a real photo of the place from Wikipedia (see "Pictures" below)
 - a short day-by-day itinerary for your trip length, with the estimated total cost
 - typical December low and high temperature, with a °C/°F toggle
 - typical air quality (US AQI)
@@ -20,7 +20,9 @@ For each destination the page shows:
 
 ## Pictures
 
-Each place has an illustration drawn by the page itself. To use real photos on the GitHub Pages site, add a `photos` folder next to `index.html` and put a JPEG in it named after the place in lowercase with dashes: `lisbon.jpg`, `rio-de-janeiro.jpg`, `tromso.jpg`, `st-lucia.jpg`. A photo replaces the illustration automatically; places without one keep the illustration. Use photos you own or that are licensed for reuse.
+When the page opens in a normal browser (including the GitHub Pages site), it asks Wikipedia for each place's lead photo and shows it behind the place name and in the results list, with a "Photo: Wikipedia" credit that links to the file's page for author and licence. If Wikipedia cannot be reached, or a place has no usable photo, the page draws an illustration instead. Flags, maps and logos are skipped automatically.
+
+To use your own photo for a place, add a `photos` folder next to `index.html` and put a JPEG in it named after the place in lowercase with dashes: `lisbon.jpg`, `rio-de-janeiro.jpg`, `tromso.jpg`, `st-lucia.jpg`. It takes priority over the Wikipedia photo. Use photos you own or that are licensed for reuse.
 
 ## Run it
 
