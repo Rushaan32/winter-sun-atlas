@@ -22,6 +22,8 @@ For each destination the page shows:
 
 When the page opens in a normal browser (including the GitHub Pages site), it asks Wikipedia for each place's lead photo and shows it behind the place name and in the results list, with a "Photo: Wikipedia" credit that links to the file's page for author and licence. If Wikipedia cannot be reached, or a place has no usable photo, the page draws an illustration instead. Flags, maps and logos are skipped automatically.
 
+For the snow destinations (Lapland, Niseko, Reykjavik, Tromsø, Zermatt, Banff, Sapporo), the page then searches Wikimedia Commons for a wide, large JPEG whose title, categories or description mention snow, winter, skiing, aurora or glaciers and the place name. If it finds one, it replaces the Wikipedia photo and the credit shows the photographer, licence and a link to the source. If not, the Wikipedia photo stays.
+
 To use your own photo for a place, add a `photos` folder next to `index.html` and put a JPEG in it named after the place in lowercase with dashes: `lisbon.jpg`, `rio-de-janeiro.jpg`, `tromso.jpg`, `st-lucia.jpg`. It takes priority over the Wikipedia photo. Use photos you own or that are licensed for reuse.
 
 ## Run it

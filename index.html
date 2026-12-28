@@ -72,7 +72,7 @@ label,.lbl{font-size:.8rem;color:var(--muted)}
 .pic .photo{position:absolute;inset:0}
 .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,4,15,.3),rgba(7,4,15,.62))}
 .pic.has-photo::after{background:linear-gradient(rgba(7,4,15,.42),rgba(7,4,15,.74))}
-.credit{position:absolute;right:.7rem;top:.55rem;z-index:2;font-size:.72rem;line-height:1.4}
+.credit{position:absolute;right:.7rem;top:.55rem;z-index:2;max-width:calc(100% - 1.4rem);text-align:right;font-size:.72rem;line-height:1.4}
 .credit:not(:empty){background:rgba(7,4,15,.6);padding:.05rem .6rem;border-radius:99px}
 .credit a{color:var(--teal)}
 #parts{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
@@ -449,6 +449,29 @@ async function loadPhotos(){
   for(const d of D)for(const t of WIKI[d.n]||[]){const f=found[t];if(f&&!BADFILE.test(f.file)){PHOTO[d.n]=f;break}}
   if(Object.keys(PHOTO).length){const l=$("list"),st=l.scrollTop;renderList();l.scrollTop=st;if(cur)setPic(cur)}
 }
+const SNOWKW=/\b(snow|snowy|snowfall|snowing|winter|ski|skiing|frozen|aurora|glacier)\b/i;
+const norm=v=>String(v).toLowerCase().replace(/ø/g,"o").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const strip=h=>String(h||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+async function loadSnow(){
+  await Promise.all(D.filter(d=>d.t==="snow").map(async d=>{
+    try{
+      const url="https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch="+encodeURIComponent(d.n+" snow filetype:bitmap")+"&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=900&iiextmetadatafilter=ImageDescription%7CCategories%7CArtist%7CLicenseShortName&origin=*";
+      const res=await fetch(url);if(!res.ok)return;
+      const pages=((await res.json()).query||{}).pages||[];
+      const key=norm(d.n.split(" ")[0]);let best=null,bs=0;
+      for(const p of pages){
+        const ii=(p.imageinfo||[])[0];if(!ii||ii.mime!=="image/jpeg"||!ii.thumburl)continue;
+        const ratio=ii.width/ii.height;if(ii.width<1400||ratio<1.25||ratio>2.3||BADFILE.test(p.title))continue;
+        const m=ii.extmetadata||{},title=norm(p.title),cats=norm(strip(m.Categories&&m.Categories.value)),desc=norm(strip(m.ImageDescription&&m.ImageDescription.value));
+        if(!(title+" "+cats+" "+desc).includes(key))continue;
+        const score=(SNOWKW.test(title)?4:0)+(SNOWKW.test(cats)?2:0)+(SNOWKW.test(desc)?1:0)-(p.index||0)*.05+(ii.width>=2400?.5:0);
+        if(score>bs&&score>=1){bs=score;best={src:ii.thumburl,page:ii.descriptionurl,artist:strip(m.Artist&&m.Artist.value).slice(0,40),lic:strip(m.LicenseShortName&&m.LicenseShortName.value)}}
+      }
+      if(best)PHOTO[d.n]=best;
+    }catch(e){}
+  }));
+  const l=$("list"),st=l.scrollTop;renderList();l.scrollTop=st;if(cur)setPic(cur);
+}
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const thumbImg=d=>PHOTO[d.n]?`<img src="${esc(PHOTO[d.n].src)}" alt="" loading="lazy" decoding="async">`:"";
 function setPic(d){
@@ -457,7 +480,7 @@ function setPic(d){
     im.onload=()=>{if(cur===d){box.appendChild(im);box.classList.add("has-photo");cr.innerHTML=credit}};
     im.onerror=()=>{if(next&&cur===d)next()};im.src=src};
   const w=PHOTO[d.n];
-  const wiki=()=>{if(w)put(w.src,`Photo: <a href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(w.file)}" target="_blank" rel="noopener">Wikipedia</a>`)};
+  const wiki=()=>{if(!w)return;const credit=w.page?`Photo: ${esc(w.artist||"Wikimedia Commons")}${w.lic?", "+esc(w.lic):""} · <a href="${esc(w.page)}" target="_blank" rel="noopener">source</a>`:`Photo: <a href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(w.file)}" target="_blank" rel="noopener">Wikipedia</a>`;put(w.src,credit)};
   put("photos/"+slug(d.n)+".jpg","",wiki);
 }
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -618,7 +641,7 @@ function start(){
   setup();
   new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(Math.floor(r.width)!==W||Math.floor(r.height)!==H)setup()}).observe(cv);
   refresh();
-  loadPhotos();
+  loadPhotos().then(loadSnow);
   if(!RM){requestAnimationFrame(frame);setInterval(tick,7000)}
 }
 (document.fonts&&document.fonts.load?document.fonts.load('800 60px "Bricolage Grotesque"').catch(()=>{}):Promise.resolve()).then(start);
