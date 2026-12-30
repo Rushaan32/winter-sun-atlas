@@ -18,6 +18,12 @@ For each destination the page shows:
 - Search by place or country, filter by snow, sun, city lights, wild or cleanest air, and sort by best match, price, warmth or air quality.
 - Click a result to watch the agent build it. "Surprise me" picks one at random.
 
+## Rupees, saved places and the quiz
+
+- **Currency toggle:** switch between $ and ₹. Your budget, the quick-budget buttons, prices, summaries and trip totals all follow. Prices are stored in dollars and converted at about ₹95 to $1 (set `RATE` in `index.html` to change it), rounded to the nearest ₹10.
+- **Saved places:** tap Save on any place. The "Saved" filter shows your list, even places outside your current budget. It is kept in your browser, so it stays on this device only.
+- **Pick for me:** three questions (type of trip, how warm, daily budget) rank the 64 places and show the top three.
+
 ## Pictures
 
 When the page opens in a normal browser (including the GitHub Pages site), it asks Wikipedia for each place's lead photo and shows it behind the place name and in the results list, with a "Photo: Wikipedia" credit that links to the file's page for author and licence. If Wikipedia cannot be reached, or a place has no usable photo, the page draws an illustration instead. Flags, maps and logos are skipped automatically.
